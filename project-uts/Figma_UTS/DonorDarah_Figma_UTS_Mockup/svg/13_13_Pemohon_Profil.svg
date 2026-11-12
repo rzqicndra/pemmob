@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<title>13 — Pemohon / Profil</title>
+<rect x="0" y="0" width="390" height="844" rx="0" fill="#FAF9F7"/>
+<rect x="0" y="0" width="390" height="35" rx="0" fill="#FAF9F7"/>
+<text x="22" y="20.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#24262B">9:41</text>
+<rect x="315" y="14" width="4" height="7" rx="1" fill="#24262B"/>
+<rect x="322" y="11" width="4" height="10" rx="1" fill="#24262B"/>
+<rect x="329" y="8" width="4" height="13" rx="1" fill="#24262B"/>
+<rect x="346" y="11" width="24" height="11" rx="3" fill="#24262B"/>
+<rect x="368" y="14" width="3" height="5" rx="1" fill="#24262B"/>
+<rect x="0" y="35" width="390" height="56" rx="0" fill="#FFFFFF"/>
+<ellipse cx="32.0" cy="63.0" rx="11.0" ry="11.0" fill="#FCEDEF"/>
+<text x="32" y="69.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#76001C">♥</text>
+<text x="50" y="64.0" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="19" font-weight="800" text-anchor="start" fill="#76001C">DonorDarah</text>
+<ellipse cx="358.0" cy="62.0" rx="15.0" ry="15.0" fill="#FAF9F7" stroke="#E6E3DF" stroke-width="1"/>
+<text x="358" y="66.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#76001C">•</text>
+<line x1="0" y1="91" x2="390" y2="91" stroke="#E6E3DF" stroke-width="1"/>
+<rect x="0" y="768" width="390" height="76" rx="0" fill="#FFFFFF"/>
+<line x1="0" y1="768" x2="390" y2="768" stroke="#E6E3DF" stroke-width="1"/>
+<text x="39" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">⌂</text>
+<text x="39" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Beranda</text>
+<text x="117" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">▤</text>
+<text x="117" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Pengajuan</text>
+<text x="195" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">▱</text>
+<text x="195" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Distribusi</text>
+<text x="273" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">♧</text>
+<text x="273" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Notifikasi</text>
+<rect x="321" y="776" width="60" height="29" rx="15" fill="#FCEDEF"/>
+<text x="351" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#76001C">◯</text>
+<text x="351" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#76001C">Profil</text>
+<text x="20" y="134.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="24" font-weight="800" text-anchor="start" fill="#24262B">Profil Pemohon</text>
+<ellipse cx="195.0" cy="214.0" rx="47.0" ry="47.0" fill="#FCEDEF"/>
+<text x="195" y="214.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="36" font-weight="700" text-anchor="middle" fill="#76001C">+</text>
+<text x="195" y="290.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#24262B">Klinik Harapan Sehat</text>
+<text x="195" y="311.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#257A57">✓  Akun demo terverifikasi</text>
+<rect x="20" y="354" width="350" height="77" rx="15" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="35" y="381.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#24262B">Profil Instansi</text>
+<text x="35" y="404.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Nama, alamat, dan penanggung jawab</text>
+<text x="350" y="399.5" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="end" fill="#62666F">›</text>
+<rect x="20" y="445" width="350" height="77" rx="15" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="35" y="473.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#24262B">Keamanan Akun</text>
+<text x="35" y="496.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Kata sandi dan akses akun</text>
+<text x="350" y="491.5" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="end" fill="#62666F">›</text>
+<rect x="20" y="535" width="350" height="77" rx="15" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="35" y="563.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#24262B">Pusat Bantuan</text>
+<text x="35" y="585.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Informasi layanan donor darah</text>
+<text x="350" y="580.5" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="end" fill="#62666F">›</text>
+<rect x="20" y="681" width="350" height="49" rx="12" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="195.0" y="706.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#76001C">Keluar dari Prototype</text>
+</svg>

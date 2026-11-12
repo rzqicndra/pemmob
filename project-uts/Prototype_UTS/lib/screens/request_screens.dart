@@ -255,7 +255,7 @@ class _RequestFormState extends State<RequestForm> {
             const SizedBox(height: 20),
             const Text('Golongan darah', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(value: blood,
+            DropdownButtonFormField<String>(initialValue: blood,
               decoration: const InputDecoration(),
               items: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
                 .map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),

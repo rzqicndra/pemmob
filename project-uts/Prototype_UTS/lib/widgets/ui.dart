@@ -118,7 +118,7 @@ class MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SurfaceCard(
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      FeatureIcon(icon, color: color, background: color.withOpacity(0.09)),
+      FeatureIcon(icon, color: color, background: color.withValues(alpha: 0.09)),
       const SizedBox(height: 12),
       Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24)),
       const SizedBox(height: 4),

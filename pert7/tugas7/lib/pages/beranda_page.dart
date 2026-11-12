@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/db_helper.dart';
@@ -16,9 +18,7 @@ class BerandaPage extends StatefulWidget {
   final Pengaturan pengaturan;
 
   @override
-  State<BerandaPage> createState() {
-    return _BerandaPageState();
-  }
+  State<BerandaPage> createState() => _BerandaPageState();
 }
 
 class _DataHari {
@@ -32,76 +32,105 @@ class _DataHari {
 }
 
 class _BerandaPageState extends State<BerandaPage> {
+  final TextEditingController _pencarianController =
+  TextEditingController();
+
+  final FocusNode _fokusPencarian = FocusNode();
+
+  Timer? _debounce;
+  Tipe? _filterTipe;
+
   late Future<_DataHari> _future;
 
-  final TextEditingController _pencarianController = TextEditingController();
-
-  Tipe? _filterTipe;
+  _DataHari? _dataTerakhir;
 
   @override
   void initState() {
     super.initState();
 
     _future = _ambil();
-
     versiData.addListener(_muat);
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     versiData.removeListener(_muat);
     _pencarianController.dispose();
+    _fokusPencarian.dispose();
 
     super.dispose();
   }
 
   Future<_DataHari> _ambil() async {
-    final tanggal = formatTanggalDatabase(
-      DateTime.now(),
-    );
+    final tanggal = formatTanggalDatabase(DateTime.now());
 
-    final bool adaFilter =
-        _pencarianController.text.trim().isNotEmpty || _filterTipe != null;
+    final pencarian = _pencarianController.text.trim();
+    final filter = _filterTipe;
 
-    final List<Kegiatan> kegiatan;
-
-    if (adaFilter) {
-      kegiatan = await DbHelper.cariPada(
+    final hasil = await Future.wait<Object>([
+      DbHelper.cariPada(
         tanggal,
-        pencarian: _pencarianController.text,
-        tipe: _filterTipe,
-      );
-    } else {
-      kegiatan = await DbHelper.pada(tanggal);
-    }
-
-    final ringkasan = await DbHelper.ringkasan(
-      tanggal,
-    );
+        pencarian: pencarian,
+        tipe: filter,
+      ),
+      DbHelper.ringkasan(tanggal),
+    ]);
 
     return _DataHari(
-      kegiatan: kegiatan,
-      ringkasan: ringkasan,
+      kegiatan: hasil[0] as List<Kegiatan>,
+      ringkasan: hasil[1] as Ringkasan,
     );
   }
 
   void _muat() {
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     setState(() {
       _future = _ambil();
     });
   }
 
+  void _cariKegiatan(String nilai) {
+    _debounce?.cancel();
+
+    _debounce = Timer(
+      const Duration(milliseconds: 350),
+          () {
+        if (mounted) {
+          _muat();
+        }
+      },
+    );
+  }
+
+  void _hapusPencarian() {
+    _debounce?.cancel();
+    _pencarianController.clear();
+    _muat();
+  }
+
+  void _ubahFilter(Tipe? tipe) {
+    _debounce?.cancel();
+
+    setState(() {
+      _filterTipe = tipe;
+      _future = _ambil();
+    });
+  }
+
+  Future<void> _bukaForm([Kegiatan? kegiatan]) async {
+    await Navigator.of(context).pushNamed<bool>(
+      '/kegiatan',
+      arguments: kegiatan,
+    );
+  }
+
   Future<void> _centang(
-    Kegiatan kegiatan,
-    bool selesai,
-  ) async {
-    if (kegiatan.id == null) {
-      return;
-    }
+      Kegiatan kegiatan,
+      bool selesai,
+      ) async {
+    if (kegiatan.id == null) return;
 
     try {
       await DbHelper.ubahSelesai(
@@ -109,36 +138,31 @@ class _BerandaPageState extends State<BerandaPage> {
         selesai,
       );
     } catch (error) {
-      _tampilkanGalat(
-        'Gagal mengubah status: $error',
-      );
+      _tampilkanPesan('Gagal mengubah status: $error');
     }
   }
 
   Future<void> _hapus(Kegiatan kegiatan) async {
-    if (kegiatan.id == null) {
-      return;
-    }
+    if (kegiatan.id == null) return;
 
-    final setuju = await showDialog<bool>(
+    final konfirmasi = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: const Text('Hapus Kegiatan?'),
           content: Text(
-            'Kegiatan "${kegiatan.judul}" '
-            'akan dihapus permanen.',
+            'Kegiatan "${kegiatan.judul}" akan dihapus permanen.',
           ),
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop(false);
+                Navigator.pop(context, false);
               },
               child: const Text('Batal'),
             ),
             FilledButton(
               onPressed: () {
-                Navigator.of(context).pop(true);
+                Navigator.pop(context, true);
               },
               child: const Text('Hapus'),
             ),
@@ -147,49 +171,21 @@ class _BerandaPageState extends State<BerandaPage> {
       },
     );
 
-    if (setuju != true || !mounted) {
-      return;
-    }
+    if (konfirmasi != true || !mounted) return;
 
     try {
       await DbHelper.hapus(kegiatan.id!);
-
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Kegiatan berhasil dihapus.',
-          ),
-        ),
-      );
+      _tampilkanPesan('Kegiatan berhasil dihapus.');
     } catch (error) {
-      _tampilkanGalat(
-        'Gagal menghapus kegiatan: $error',
-      );
+      _tampilkanPesan('Gagal menghapus kegiatan: $error');
     }
   }
 
-  void _tampilkanGalat(String pesan) {
-    if (!mounted) {
-      return;
-    }
+  void _tampilkanPesan(String pesan) {
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(pesan),
-      ),
-    );
-  }
-
-  Future<void> _bukaForm([
-    Kegiatan? kegiatan,
-  ]) async {
-    await Navigator.of(context).pushNamed<bool>(
-      '/kegiatan',
-      arguments: kegiatan,
+      SnackBar(content: Text(pesan)),
     );
   }
 
@@ -201,204 +197,184 @@ class _BerandaPageState extends State<BerandaPage> {
         actions: [
           IconButton(
             tooltip: 'Muat Ulang',
+            icon: const Icon(Icons.refresh),
             onPressed: _muat,
-            icon: const Icon(
-              Icons.refresh,
-            ),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _bukaForm(),
-        icon: const Icon(
-          Icons.add,
-        ),
+        icon: const Icon(Icons.add),
         label: const Text('Kegiatan'),
       ),
-      body: FutureBuilder<_DataHari>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
+      body: ListView(
+        keyboardDismissBehavior:
+        ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+        children: [
+          Text(
+            formatTanggalPanjang(DateTime.now()),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
 
-          if (snapshot.hasError || !snapshot.hasData) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 48,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Gagal memuat data kegiatan.',
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: _muat,
-                      child: const Text(
-                        'Coba Lagi',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
+          FutureBuilder<_DataHari>(
+            future: _future,
+            builder: (context, snapshot) {
+              if (snapshot.hasData) {
+                _dataTerakhir = snapshot.data;
+              }
 
-          final data = snapshot.data!;
+              final data = snapshot.data ?? _dataTerakhir;
 
-          return RefreshIndicator(
-            onRefresh: () async {
-              _muat();
+              if (data == null) {
+                if (snapshot.hasError) {
+                  return const Center(
+                    child: Text('Gagal memuat ringkasan.'),
+                  );
+                }
+
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              return RingkasanCard(
+                ringkasan: data.ringkasan,
+                target: widget.pengaturan.target,
+              );
             },
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                16,
-                8,
-                16,
-                100,
-              ),
-              children: [
-                Text(
-                  formatTanggalPanjang(
-                    DateTime.now(),
-                  ),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-                RingkasanCard(
-                  ringkasan: data.ringkasan,
-                  target: widget.pengaturan.target,
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Daftar Kegiatan',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                    ),
-                    Text(
-                      '${data.kegiatan.length} kegiatan',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _pencarianController,
-                  onChanged: (nilai) {
-                    _muat();
-                  },
-                  decoration: InputDecoration(
-                    labelText: 'Cari kegiatan',
-                    hintText: 'Nama atau kategori',
-                    prefixIcon: const Icon(
-                      Icons.search,
-                    ),
-                    suffixIcon: _pencarianController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Hapus Pencarian',
-                            icon: const Icon(
-                              Icons.close,
-                            ),
-                            onPressed: () {
-                              _pencarianController.clear();
-                              _muat();
-                            },
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<Tipe?>(
-                  initialValue: _filterTipe,
-                  decoration: const InputDecoration(
-                    labelText: 'Filter Jenis Keuangan',
-                    prefixIcon: Icon(
-                      Icons.filter_list,
-                    ),
-                  ),
-                  items: const [
-                    DropdownMenuItem<Tipe?>(
-                      value: null,
-                      child: Text('Semua Jenis'),
-                    ),
-                    DropdownMenuItem<Tipe?>(
-                      value: Tipe.tanpa,
-                      child: Text('Tanpa Uang'),
-                    ),
-                    DropdownMenuItem<Tipe?>(
-                      value: Tipe.pemasukan,
-                      child: Text('Pemasukan'),
-                    ),
-                    DropdownMenuItem<Tipe?>(
-                      value: Tipe.pengeluaran,
-                      child: Text('Pengeluaran'),
-                    ),
-                  ],
-                  onChanged: (nilai) {
-                    _filterTipe = nilai;
-                    _muat();
-                  },
-                ),
-                const SizedBox(height: 12),
-                if (data.kegiatan.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 32,
-                    ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.event_note_outlined,
-                          size: 52,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _pencarianController.text.isNotEmpty ||
-                                  _filterTipe != null
-                              ? 'Tidak ada kegiatan yang cocok.'
-                              : 'Belum ada kegiatan hari ini.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  ...data.kegiatan.map((kegiatan) {
-                    return KegiatanTile(
-                      key: ValueKey(kegiatan.id),
-                      kegiatan: kegiatan,
-                      onCentang: (nilai) {
-                        _centang(
-                          kegiatan,
-                          nilai,
-                        );
-                      },
-                      onUbah: () {
-                        _bukaForm(kegiatan);
-                      },
-                      onHapus: () {
-                        _hapus(kegiatan);
-                      },
-                    );
-                  }),
-              ],
+          ),
+
+          const SizedBox(height: 24),
+
+          Text(
+            'Daftar Kegiatan',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-          );
-        },
+          ),
+
+          const SizedBox(height: 12),
+
+          // Pencarian berada di luar FutureBuilder,
+          // sehingga tidak kehilangan fokus saat data dimuat.
+          TextField(
+            controller: _pencarianController,
+            focusNode: _fokusPencarian,
+            onChanged: _cariKegiatan,
+            decoration: InputDecoration(
+              labelText: 'Cari kegiatan',
+              hintText: 'Nama atau kategori',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: IconButton(
+                tooltip: 'Hapus pencarian',
+                icon: const Icon(Icons.close),
+                onPressed: _hapusPencarian,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          DropdownButtonFormField<Tipe?>(
+            initialValue: _filterTipe,
+            decoration: const InputDecoration(
+              labelText: 'Filter Jenis Keuangan',
+              prefixIcon: Icon(Icons.filter_list),
+            ),
+            items: const [
+              DropdownMenuItem<Tipe?>(
+                value: null,
+                child: Text('Semua Jenis'),
+              ),
+              DropdownMenuItem<Tipe?>(
+                value: Tipe.tanpa,
+                child: Text('Tanpa Uang'),
+              ),
+              DropdownMenuItem<Tipe?>(
+                value: Tipe.pemasukan,
+                child: Text('Pemasukan'),
+              ),
+              DropdownMenuItem<Tipe?>(
+                value: Tipe.pengeluaran,
+                child: Text('Pengeluaran'),
+              ),
+            ],
+            onChanged: _ubahFilter,
+          ),
+
+          const SizedBox(height: 16),
+
+          FutureBuilder<_DataHari>(
+            future: _future,
+            builder: (context, snapshot) {
+              final data = snapshot.data ?? _dataTerakhir;
+
+              if (data == null) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              if (snapshot.hasError) {
+                return Column(
+                  children: [
+                    const Text('Gagal memperbarui kegiatan.'),
+                    TextButton(
+                      onPressed: _muat,
+                      child: const Text('Coba Lagi'),
+                    ),
+                  ],
+                );
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting)
+                    const LinearProgressIndicator(minHeight: 2),
+
+                  const SizedBox(height: 8),
+
+                  Text(
+                    '${data.kegiatan.length} kegiatan ditampilkan',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  if (data.kegiatan.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 30),
+                      child: Center(
+                        child: Text(
+                          'Tidak ada kegiatan yang ditemukan.',
+                        ),
+                      ),
+                    )
+                  else
+                    ...data.kegiatan.map((kegiatan) {
+                      return KegiatanTile(
+                        key: ValueKey(kegiatan.id),
+                        kegiatan: kegiatan,
+                        onCentang: (nilai) {
+                          _centang(kegiatan, nilai);
+                        },
+                        onUbah: () {
+                          _bukaForm(kegiatan);
+                        },
+                        onHapus: () {
+                          _hapus(kegiatan);
+                        },
+                      );
+                    }),
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }

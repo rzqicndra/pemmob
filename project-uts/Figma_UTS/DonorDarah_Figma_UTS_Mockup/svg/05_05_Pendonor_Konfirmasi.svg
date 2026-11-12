@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<title>05 — Pendonor / Konfirmasi</title>
+<rect x="0" y="0" width="390" height="844" rx="0" fill="#FAF9F7"/>
+<rect x="0" y="0" width="390" height="35" rx="0" fill="#FAF9F7"/>
+<text x="22" y="20.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#24262B">9:41</text>
+<rect x="315" y="14" width="4" height="7" rx="1" fill="#24262B"/>
+<rect x="322" y="11" width="4" height="10" rx="1" fill="#24262B"/>
+<rect x="329" y="8" width="4" height="13" rx="1" fill="#24262B"/>
+<rect x="346" y="11" width="24" height="11" rx="3" fill="#24262B"/>
+<rect x="368" y="14" width="3" height="5" rx="1" fill="#24262B"/>
+<rect x="0" y="35" width="390" height="56" rx="0" fill="#FFFFFF"/>
+<ellipse cx="32.0" cy="63.0" rx="11.0" ry="11.0" fill="#FCEDEF"/>
+<text x="32" y="69.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#76001C">♥</text>
+<text x="50" y="64.0" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="19" font-weight="800" text-anchor="start" fill="#76001C">DonorDarah</text>
+<ellipse cx="358.0" cy="62.0" rx="15.0" ry="15.0" fill="#FAF9F7" stroke="#E6E3DF" stroke-width="1"/>
+<text x="358" y="66.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#76001C">•</text>
+<line x1="0" y1="91" x2="390" y2="91" stroke="#E6E3DF" stroke-width="1"/>
+<rect x="0" y="768" width="390" height="76" rx="0" fill="#FFFFFF"/>
+<line x1="0" y1="768" x2="390" y2="768" stroke="#E6E3DF" stroke-width="1"/>
+<text x="39" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">⌂</text>
+<text x="39" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Beranda</text>
+<text x="117" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">▦</text>
+<text x="117" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Jadwal</text>
+<rect x="165" y="776" width="60" height="29" rx="15" fill="#FCEDEF"/>
+<text x="195" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#76001C">+</text>
+<text x="195" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#76001C">Daftar</text>
+<text x="273" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">◷</text>
+<text x="273" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Riwayat</text>
+<text x="351" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">◯</text>
+<text x="351" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Profil</text>
+<text x="20" y="134.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="24" font-weight="800" text-anchor="start" fill="#24262B">Konfirmasi Pendaftaran</text>
+<text x="20" y="158.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Langkah 3 dari 3 — Periksa data Anda</text>
+<rect x="20" y="175" width="350" height="5" rx="3" fill="#E6E3DF"/>
+<rect x="20" y="175" width="350" height="5" rx="3" fill="#76001C"/>
+<rect x="20" y="209" width="350" height="300" rx="15" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="36" y="241.4" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#24262B">Ringkasan pendaftaran</text>
+<text x="36" y="276.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Nama pendonor</text>
+<text x="36" y="297.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#24262B">Rizqi Ramadhan</text>
+<line x1="36" y1="316" x2="354" y2="316" stroke="#E6E3DF" stroke-width="1"/>
+<text x="36" y="342.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Jadwal dipilih</text>
+<text x="36" y="362.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#24262B">Donor Darah Rutin</text>
+<text x="36" y="382.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">15 November 2026 • 08.00–13.00 WIB</text>
+<line x1="36" y1="406" x2="354" y2="406" stroke="#E6E3DF" stroke-width="1"/>
+<text x="36" y="430.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Lokasi</text>
+<text x="36" y="451.9" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#24262B">PMI Jakarta Pusat</text>
+<text x="36" y="474.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Skrining awal telah diisi</text>
+<rect x="20" y="534" width="350" height="88" rx="12" fill="#EAF7F0"/>
+<text x="35" y="561.9" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#257A57">✓  Siap mengirim pendaftaran</text>
+<text x="35" y="589.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Petugas tetap menentukan kelayakan</text>
+<text x="35" y="605.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">berdasarkan pemeriksaan langsung.</text>
+<rect x="20" y="658" width="350" height="49" rx="12" fill="#76001C"/>
+<text x="195.0" y="683.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#FFFFFF">Kirim Pendaftaran</text>
+<rect x="20" y="719" width="350" height="37" rx="12" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="195.0" y="744.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#76001C">Kembali</text>
+</svg>

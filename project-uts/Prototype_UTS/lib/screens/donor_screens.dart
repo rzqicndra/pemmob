@@ -110,7 +110,7 @@ class _ScheduleListState extends State<ScheduleList> {
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
-        value: city,
+        initialValue: city,
         items: ['Semua Lokasi', 'Jakarta Pusat', 'Jakarta Selatan', 'Tangerang']
           .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
         onChanged: (value) => setState(() => city = value ?? 'Semua Lokasi'),
@@ -240,7 +240,7 @@ class _DonorRegistrationFormState extends State<DonorRegistrationForm> {
           style: TextStyle(color: AppColors.muted, fontSize: 13)),
         const SizedBox(height: 20),
         DropdownButtonFormField<String>(
-          value: chosen.id,
+          initialValue: chosen.id,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Jadwal donor'),
           items: DemoRepository.schedules.map((s) => DropdownMenuItem(

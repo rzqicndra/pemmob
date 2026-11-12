@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<title>11 — Pemohon / Detail Pengajuan</title>
+<rect x="0" y="0" width="390" height="844" rx="0" fill="#FAF9F7"/>
+<rect x="0" y="0" width="390" height="35" rx="0" fill="#FAF9F7"/>
+<text x="22" y="20.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#24262B">9:41</text>
+<rect x="315" y="14" width="4" height="7" rx="1" fill="#24262B"/>
+<rect x="322" y="11" width="4" height="10" rx="1" fill="#24262B"/>
+<rect x="329" y="8" width="4" height="13" rx="1" fill="#24262B"/>
+<rect x="346" y="11" width="24" height="11" rx="3" fill="#24262B"/>
+<rect x="368" y="14" width="3" height="5" rx="1" fill="#24262B"/>
+<rect x="0" y="35" width="390" height="56" rx="0" fill="#FFFFFF"/>
+<ellipse cx="32.0" cy="63.0" rx="11.0" ry="11.0" fill="#FCEDEF"/>
+<text x="32" y="69.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#76001C">♥</text>
+<text x="50" y="64.0" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="19" font-weight="800" text-anchor="start" fill="#76001C">DonorDarah</text>
+<ellipse cx="358.0" cy="62.0" rx="15.0" ry="15.0" fill="#FAF9F7" stroke="#E6E3DF" stroke-width="1"/>
+<text x="358" y="66.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#76001C">•</text>
+<line x1="0" y1="91" x2="390" y2="91" stroke="#E6E3DF" stroke-width="1"/>
+<rect x="0" y="768" width="390" height="76" rx="0" fill="#FFFFFF"/>
+<line x1="0" y1="768" x2="390" y2="768" stroke="#E6E3DF" stroke-width="1"/>
+<text x="39" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">⌂</text>
+<text x="39" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Beranda</text>
+<rect x="87" y="776" width="60" height="29" rx="15" fill="#FCEDEF"/>
+<text x="117" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#76001C">▤</text>
+<text x="117" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#76001C">Pengajuan</text>
+<text x="195" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">▱</text>
+<text x="195" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Distribusi</text>
+<text x="273" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">♧</text>
+<text x="273" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Notifikasi</text>
+<text x="351" y="795.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#62666F">◯</text>
+<text x="351" y="817.6" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="9" font-weight="500" text-anchor="middle" fill="#62666F">Profil</text>
+<text x="20" y="134.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="24" font-weight="800" text-anchor="start" fill="#24262B">Detail Pengajuan</text>
+<text x="20" y="158.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">REQ-2026-001 • 1 November 2026</text>
+<rect x="20" y="184" width="350" height="171" rx="15" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="36" y="216.0" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="19" font-weight="800" text-anchor="start" fill="#24262B">Budi Santoso</text>
+<rect x="278" y="199" width="72" height="25" rx="12" fill="#FCEDEF"/>
+<text x="314.0" y="212.4" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#76001C">Diproses</text>
+<text x="36" y="248.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Golongan darah</text>
+<text x="36" y="273.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" text-anchor="start" fill="#76001C">B−</text>
+<text x="208" y="248.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Kebutuhan</text>
+<text x="208" y="272.3" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="17" font-weight="800" text-anchor="start" fill="#24262B">4 kantong</text>
+<text x="36" y="306.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Kantong dialokasikan</text>
+<text x="353" y="306.1" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="800" text-anchor="end" fill="#76001C">2 / 4</text>
+<rect x="36" y="322" width="318" height="5" rx="3" fill="#E6E3DF"/>
+<rect x="36" y="322" width="159.0" height="5" rx="3" fill="#76001C"/>
+<text x="20" y="403.4" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#24262B">Tahapan pengajuan</text>
+<rect x="20" y="420" width="350" height="204" rx="15" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<ellipse cx="44.0" cy="451.0" rx="11.0" ry="11.0" fill="#FCEDEF"/>
+<text x="44" y="453.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#76001C">1</text>
+<text x="66" y="452.9" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#24262B">Pengajuan diterima</text>
+<text x="66" y="474.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">01 Nov 2026 • 09.12</text>
+<ellipse cx="44.0" cy="510.0" rx="11.0" ry="11.0" fill="#FCEDEF"/>
+<text x="44" y="512.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#76001C">2</text>
+<text x="66" y="511.9" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#24262B">Verifikasi petugas</text>
+<text x="66" y="533.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">Disetujui</text>
+<ellipse cx="44.0" cy="569.0" rx="11.0" ry="11.0" fill="#FCEDEF"/>
+<text x="44" y="571.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#76001C">3</text>
+<text x="66" y="570.9" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#24262B">Proses alokasi darah</text>
+<text x="66" y="592.2" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#62666F">2 kantong dialokasikan</text>
+<rect x="20" y="658" width="350" height="49" rx="12" fill="#FFFFFF" stroke="#E6E3DF" stroke-width="1"/>
+<text x="195.0" y="683.8" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#76001C">Lihat Bukti Pengajuan PDF</text>
+<text x="35" y="730.4" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="10" font-weight="400" text-anchor="start" fill="#62666F">PDF aktif setelah integrasi REST API.</text>
+</svg>
