@@ -1,0 +1,31 @@
+services:
+  mobile-api:
+    build:
+      context: ${DONOR_MOBILE_DIR:-./DonorDarah}/backend
+    env_file: ${DONOR_ENV_FILE:-./DonorDarah/backend/.env}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:8000"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=5)"]
+      interval: 20s
+      timeout: 7s
+      retries: 4
+      start_period: 30s
+  mobile-mail:
+    image: ${DONOR_PHP_IMAGE:?Jalankan Hubungkan-Website.sh di WSL}
+    pull_policy: never
+    entrypoint: ["php","/opt/donor/kirim-email.php"]
+    command: []
+    env_file: ${DONOR_MAIL_ENV:?Konfigurasi mailer diperlukan}
+    working_dir: /var/www/html
+    volumes:
+      - ./src:/var/www/html
+      - ${DONOR_MOBILE_DIR:-./DonorDarah}/integrasi/kirim-email.php:/opt/donor/kirim-email.php:ro
+    depends_on:
+      mobile-api:
+        condition: service_healthy
+    restart: unless-stopped

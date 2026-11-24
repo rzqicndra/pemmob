@@ -1,0 +1,33 @@
+services:
+  db:
+    ports: !reset []
+  mobile-api:
+    ports: !reset []
+    environment:
+      TRUSTED_PROXY_IPS: ${DONOR_NGINX_IP:-172.30.49.2}
+    networks:
+      default: {}
+      donor_proxy:
+        aliases:
+          - api-donor-internal
+  nginx:
+    depends_on:
+      mobile-api:
+        condition: service_healthy
+    networks:
+      default: {}
+      donor_proxy:
+        ipv4_address: ${DONOR_NGINX_IP:-172.30.49.2}
+    volumes:
+      - type: bind
+        source: ${DONOR_NGINX_CONF:?Tentukan path file konfigurasi HTTPS API}
+        target: /etc/nginx/conf.d/donor-mobile.conf
+        read_only: true
+        bind:
+          create_host_path: false
+networks:
+  donor_proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${DONOR_PROXY_SUBNET:-172.30.49.0/28}

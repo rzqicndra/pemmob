@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="Donor Darah Uji"
+        android:networkSecurityConfig="@xml/jaringan_uji"
+        tools:replace="android:label">
+        <meta-data android:name="io.flutter.network-policy" android:resource="@xml/jaringan_uji" />
+    </application>
+</manifest>

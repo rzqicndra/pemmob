@@ -43,3 +43,29 @@ service-account.json
 
 secrets.json
 **/secrets.json
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Flutter and Android
+.dart_tool/
+build/
+.gradle/
+.idea/
+*.iml
+local.properties
+key.properties
+*.apk
+*.aab
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Project backups
+/project/donor_darah_backup_*/
+/project/donor_darah_kosong_backup_*/

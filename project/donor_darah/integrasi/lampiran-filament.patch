@@ -1,0 +1,82 @@
+diff --git a/src/app/Filament/Admin/Resources/PermintaanDarahResource.php b/src/app/Filament/Admin/Resources/PermintaanDarahResource.php
+index cbf0164..ad74edd 100644
+--- a/src/app/Filament/Admin/Resources/PermintaanDarahResource.php
++++ b/src/app/Filament/Admin/Resources/PermintaanDarahResource.php
+@@ -21,6 +21,7 @@ use Filament\Tables;
+ use Filament\Tables\Table;
+ use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Database\Eloquent\Model;
++use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Str;
+ use Illuminate\Validation\ValidationException;
+ 
+@@ -309,6 +310,13 @@ class PermintaanDarahResource extends Resource
+                     ),
+             ])
+             ->actions([
++                Tables\Actions\Action::make('lampiranMobile')
++                    ->label('Lampiran mobile')
++                    ->icon('heroicon-o-arrow-down-tray')
++                    ->visible(fn (PermintaanDarah $record): bool => (bool) $record->memiliki_lampiran_mobile
++                        && auth()->user()?->can('view', $record))
++                    ->url(fn (PermintaanDarah $record): string => route('mobile.pengajuan.lampiran', $record)),
++
+                 Tables\Actions\ViewAction::make()
+                     ->label('Lihat'),
+ 
+@@ -539,6 +547,10 @@ class PermintaanDarahResource extends Resource
+     public static function getEloquentQuery(): Builder
+     {
+         return parent::getEloquentQuery()
++            ->addSelect(['memiliki_lampiran_mobile' => DB::table('mobile_request_files')
++                ->selectRaw('1')
++                ->whereColumn('request_id', 'permintaan_darah.id')
++                ->limit(1)])
+             ->with([
+                 'rumahSakit',
+                 'itemAktif',
+diff --git a/src/routes/mobile-files.php b/src/routes/mobile-files.php
+new file mode 100644
+index 0000000..8410b6b
+--- /dev/null
++++ b/src/routes/mobile-files.php
+@@ -0,0 +1,27 @@
++<?php
++
++use App\Enums\StatusPengguna;
++use App\Models\PermintaanDarah;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Route;
++
++Route::middleware(['auth', 'verified'])->get('/dokumen-mobile/pengajuan/{permintaan}',
++    function (Request $request, PermintaanDarah $permintaan) {
++        $user = $request->user();
++        abort_unless($user->status === StatusPengguna::Aktif
++            && $user->hasAnyRole(['super_admin', 'petugas'])
++            && $user->can('view', $permintaan), 403);
++        $file = DB::table('mobile_request_files')->where('request_id', $permintaan->getKey())->first(['mime', 'body']);
++        abort_if($file === null, 404);
++        $extensions = ['application/pdf' => 'pdf', 'image/png' => 'png', 'image/jpeg' => 'jpg'];
++        abort_unless(isset($extensions[$file->mime]), 404);
++        $name = 'lampiran-pengajuan-'.$permintaan->getKey().'.'.$extensions[$file->mime];
++        return response($file->body, 200, [
++            'Content-Type' => $file->mime,
++            'Content-Disposition' => 'attachment; filename="'.$name.'"',
++            'Cache-Control' => 'private, no-store',
++            'X-Content-Type-Options' => 'nosniff',
++        ]);
++    }
++)->whereNumber('permintaan')->name('mobile.pengajuan.lampiran');
+diff --git a/src/routes/web.php b/src/routes/web.php
+index e1dbcbb..fddc943 100644
+--- a/src/routes/web.php
++++ b/src/routes/web.php
+@@ -58,6 +58,7 @@ Route::get('/', function () {
+ })->name('home');
+ 
+ require __DIR__ . '/auth.php';
++require __DIR__ . '/mobile-files.php';
+ require __DIR__ . '/email-verification.php';
+ 
+ Route::middleware([

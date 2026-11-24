@@ -1,0 +1,26 @@
+# File yang dimuat dari /etc/nginx/conf.d pada kontainer nginx website.
+limit_req_zone $binary_remote_addr zone=donor_login:10m rate=10r/m;
+server {
+    listen 443 ssl;
+    server_name api.contoh.invalid;
+    ssl_certificate /etc/nginx/ssl/api-fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/api-key.pem;
+    client_max_body_size 5m;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    location = /v1/auth/login {
+        limit_req zone=donor_login burst=5 nodelay;
+        limit_req_status 429;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Host $host;
+        proxy_pass http://api-donor-internal:8000;
+    }
+    location / {
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Host $host;
+        proxy_pass http://api-donor-internal:8000;
+    }
+}
+

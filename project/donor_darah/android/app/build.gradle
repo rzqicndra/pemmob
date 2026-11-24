@@ -1,0 +1,71 @@
+plugins {
+    id "com.android.application"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+def defines = (findProperty("dart-defines") ?: "").split(",").findAll().collect {
+    new String(it.decodeBase64(), "UTF-8")
+}
+def localWebsiteBuild = defines.contains("DONOR_UJI_WSL=true")
+def keys=new Properties()
+def keyFile=rootProject.file("key.properties")
+if (keyFile.isFile()) keyFile.withInputStream { keys.load(it) }
+android {
+    namespace "id.donordarah.mobile"
+    compileSdk flutter.compileSdkVersion
+    ndkVersion flutter.ndkVersion
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    defaultConfig {
+        applicationId "id.donordarah.mobile"
+        minSdk 24
+        targetSdk flutter.targetSdkVersion
+        versionCode flutter.versionCode
+        versionName flutter.versionName
+    }
+    signingConfigs {
+        if (keyFile.isFile()) {
+            client {
+                storeFile rootProject.file(keys['storeFile'])
+                storePassword keys['storePassword']
+                keyAlias keys['keyAlias']
+                keyPassword keys['keyPassword']
+            }
+        }
+    }
+    if (localWebsiteBuild) {
+        sourceSets.release.manifest.srcFile("src/uji/AndroidManifest.xml")
+        sourceSets.release.res.srcDir("src/uji/res")
+    }
+    buildTypes {
+        debug { applicationIdSuffix ".dev"; versionNameSuffix "-dev" }
+        release {
+            if (localWebsiteBuild) {
+                applicationIdSuffix ".staging"
+                versionNameSuffix "-uji"
+                signingConfig signingConfigs.debug
+            } else if (keyFile.isFile()) {
+                signingConfig signingConfigs.client
+            }
+        }
+    }
+}
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.project == project && it.name in ['assembleRelease','bundleRelease','packageRelease','signReleaseBundle'] }) {
+        if (localWebsiteBuild) {
+            if (graph.allTasks.any { it.project == project && it.name == 'bundleRelease' })
+                throw new GradleException("Build uji lokal hanya tersedia sebagai APK.")
+            return
+        }
+        if (!keyFile.isFile()) throw new GradleException("Isi android/key.properties untuk tanda tangan rilis.")
+        ["API_BASE_URL", "PRIVACY_URL", "ACCOUNT_REQUEST_URL"].each { key ->
+            def value = defines.find { it.startsWith(key + "=") }
+            def uri = value ? new URI(value.substring(key.length()+1)) : null
+            if (uri?.scheme != "https" || !uri.host || uri.userInfo || uri.host.endsWith(".invalid"))
+                throw new GradleException("Isi ${key} dengan URL HTTPS milik pengelola melalui --dart-define.")
+        }
+    }
+}
+flutter { source "../.." }
+
