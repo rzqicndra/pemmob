@@ -49,6 +49,22 @@ if [[ ! -f "$state/keys.env" ]]; then
     python3 -c 'import secrets,base64;print("JWT_SECRET="+secrets.token_urlsafe(48));print("MOBILE_MAIL_KEY="+base64.b64encode(secrets.token_bytes(32)).decode())' > "$tmp_keys"
     mv "$tmp_keys" "$state/keys.env"
 fi
+google_default="$(sed -n 's/^WEBSITE_GOOGLE_WEB_CLIENT_ID=//p' "$tmp_cfg")"
+google_id="${GOOGLE_WEB_CLIENT_ID:-}"
+persist_google=true
+if [[ -z "$google_id" && -f "$DONOR_MOBILE_DIR/google-client-id.txt" ]]; then
+    google_id="$(tr -d '\r' < "$DONOR_MOBILE_DIR/google-client-id.txt")"
+elif [[ -z "$google_id" && -f "$state/google-client-id.txt" ]]; then
+    google_id="$(cat "$state/google-client-id.txt")"
+elif [[ -z "$google_id" ]]; then
+    google_id="$google_default"
+    persist_google=false
+fi
+if [[ -n "$google_id" && ! "$google_id" =~ ^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$ ]]; then
+    echo "Periksa Web client ID pada google-client-id.txt." >&2; exit 1
+fi
+if [[ "$persist_google" == true ]]; then printf '%s\n' "$google_id" > "$state/google-client-id.txt"; fi
+printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "$google_id" >> "$tmp_cfg"
 cat "$state/keys.env" >> "$tmp_cfg"; grep '^MOBILE_MAIL_KEY=' "$state/keys.env" > "$DONOR_MAIL_ENV"; mv "$tmp_cfg" "$DONOR_ENV_FILE"
 mobile=(docker compose -f "$web/docker-compose.yml" -f "$DONOR_MOBILE_DIR/compose.mobile.yml")
 "${mobile[@]}" config --quiet

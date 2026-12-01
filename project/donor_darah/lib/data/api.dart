@@ -9,15 +9,16 @@ import 'package:http/http.dart' as http;
 typedef Data = Map<String, dynamic>;
 const device = MethodChannel('donordarah/device');
 const localWebsiteBuild = bool.fromEnvironment('DONOR_UJI_WSL');
-const canChooseServer = kDebugMode || localWebsiteBuild;
+const localTesting = kDebugMode || localWebsiteBuild;
 const fixedBase = String.fromEnvironment('API_BASE_URL');
 const privacyUrl = String.fromEnvironment('PRIVACY_URL');
 const deletionUrl = String.fromEnvironment('ACCOUNT_REQUEST_URL');
 
 class ApiError implements Exception {
-  const ApiError(this.message, [this.status = 0]);
+  const ApiError(this.message, [this.status = 0, this.action]);
   final String message;
   final int status;
+  final String? action;
   @override
   String toString() => message;
 }
@@ -36,7 +37,7 @@ String uuid() {
   return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
 }
 
-String baseUrl(String value, {bool development = canChooseServer}) {
+String baseUrl(String value, {bool development = localTesting}) {
   final u = Uri.tryParse(value.trim());
   if (u == null ||
       !u.isAbsolute ||
@@ -138,6 +139,7 @@ class Api {
       throw ApiError(
         msg ?? 'Server gagal memproses permintaan (${r.statusCode}).',
         r.statusCode,
+        r.headers['x-auth-action'],
       );
     } on TimeoutException {
       throw const ApiError(
@@ -145,7 +147,7 @@ class Api {
       );
     } on http.ClientException {
       throw const ApiError(
-        'Gagal menjangkau server. Periksa alamat dan koneksi.',
+        'Layanan belum dapat dihubungi. Periksa koneksi dan coba lagi.',
       );
     } on SocketException {
       throw const ApiError('Perangkat tidak dapat terhubung ke server.');

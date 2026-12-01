@@ -1,45 +1,61 @@
 from datetime import date
-from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
 from ..database import get_db
 from ..models import Kegiatan, Tipe
 from ..schemas import KegiatanInput, KegiatanOut, KegiatanPatch
 
-router = APIRouter(prefix='/kegiatan', tags=['kegiatan'])
+router = APIRouter(prefix="/kegiatan", tags=["kegiatan"])
 
 
-def ambil(db, kegiatan_id):
+def _ambil_atau_404(db: Session, kegiatan_id: int) -> Kegiatan:
     k = db.get(Kegiatan, kegiatan_id)
     if k is None:
-        raise HTTPException(404, 'Kegiatan tidak ditemukan')
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kegiatan tidak ditemukan")
     return k
 
 
-@router.get('', response_model=list[KegiatanOut])
-def daftar(response: Response, tanggal: date | None = None, tipe: Tipe | None = None,
-           q: str | None = None, selesai: bool | None = None,
-           urut: Literal['terbaru', 'terlama'] = 'terbaru', limit: int = Query(50, ge=1, le=200),
-           offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
+@router.get("", response_model=list[KegiatanOut])
+def daftar_kegiatan(
+    response: Response,
+    tanggal: date | None = None,
+    tipe: Tipe | None = None,
+    q: str | None = Query(None, description="Cari di judul"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+):
+    """Daftar kegiatan dengan filter dan pagination.
+
+    Jumlah total data (sebelum limit/offset) dikirim di header X-Total-Count.
+    """
     stmt = select(Kegiatan)
-    if tanggal is not None:
+    if tanggal:
         stmt = stmt.where(Kegiatan.tanggal == tanggal)
-    if tipe is not None:
+    if tipe:
         stmt = stmt.where(Kegiatan.tipe == tipe)
     if q:
-        stmt = stmt.where(Kegiatan.judul.contains(q, autoescape=True))
-    if selesai is not None:
-        stmt = stmt.where(Kegiatan.selesai == selesai)
-    response.headers['X-Total-Count'] = str(db.scalar(select(func.count()).select_from(stmt.subquery())))
-    order = Kegiatan.id.desc() if urut == 'terbaru' else Kegiatan.id.asc()
-    return db.scalars(stmt.order_by(order).limit(limit).offset(offset)).all()
+        stmt = stmt.where(Kegiatan.judul.contains(q))
+
+    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+    response.headers["X-Total-Count"] = str(total)
+
+    stmt = stmt.order_by(Kegiatan.selesai, Kegiatan.id.desc()).limit(limit).offset(offset)
+    return db.scalars(stmt).all()
 
 
-@router.post('', response_model=KegiatanOut, status_code=201)
-def tambah(data: KegiatanInput, db: Session = Depends(get_db)):
+@router.get("/{kegiatan_id}", response_model=KegiatanOut)
+def detail_kegiatan(kegiatan_id: int, db: Session = Depends(get_db)):
+    return _ambil_atau_404(db, kegiatan_id)
+
+
+@router.post("", response_model=KegiatanOut, status_code=status.HTTP_201_CREATED)
+def tambah_kegiatan(data: KegiatanInput, db: Session = Depends(get_db)):
     k = Kegiatan(**data.model_dump())
     db.add(k)
     db.commit()
@@ -47,38 +63,36 @@ def tambah(data: KegiatanInput, db: Session = Depends(get_db)):
     return k
 
 
-@router.get('/{kegiatan_id}', response_model=KegiatanOut)
-def detail(kegiatan_id: int, db: Session = Depends(get_db)):
-    return ambil(db, kegiatan_id)
-
-
-def simpan(db, k, data):
-    for key, value in data.model_dump().items():
-        setattr(k, key, value)
+@router.put("/{kegiatan_id}", response_model=KegiatanOut)
+def ganti_kegiatan(kegiatan_id: int, data: KegiatanInput, db: Session = Depends(get_db)):
+    k = _ambil_atau_404(db, kegiatan_id)
+    for kolom, nilai in data.model_dump().items():
+        setattr(k, kolom, nilai)
     db.commit()
     db.refresh(k)
     return k
 
 
-@router.put('/{kegiatan_id}', response_model=KegiatanOut)
-def ubah(kegiatan_id: int, data: KegiatanInput, db: Session = Depends(get_db)):
-    return simpan(db, ambil(db, kegiatan_id), data)
-
-
-@router.patch('/{kegiatan_id}', response_model=KegiatanOut)
+@router.patch("/{kegiatan_id}", response_model=KegiatanOut)
 def ubah_sebagian(kegiatan_id: int, data: KegiatanPatch, db: Session = Depends(get_db)):
-    k = ambil(db, kegiatan_id)
+    """Contoh: {"selesai": true} untuk mencentang kegiatan."""
+    k = _ambil_atau_404(db, kegiatan_id)
     gabungan = KegiatanOut.model_validate(k).model_dump()
     gabungan.update(data.model_dump(exclude_unset=True))
     try:
+        # Validasi ulang agar aturan bisnis tetap berlaku setelah digabung.
         valid = KegiatanInput.model_validate(gabungan)
     except ValidationError as e:
+        # Dibalas 422 dengan format yang sama seperti validasi bawaan FastAPI.
         raise RequestValidationError(e.errors(include_url=False, include_context=False)) from e
-    return simpan(db, k, valid)
-
-
-@router.delete('/{kegiatan_id}', status_code=204)
-def hapus(kegiatan_id: int, db: Session = Depends(get_db)):
-    db.delete(ambil(db, kegiatan_id))
+    for kolom, nilai in valid.model_dump().items():
+        setattr(k, kolom, nilai)
     db.commit()
-    return Response(status_code=204)
+    db.refresh(k)
+    return k
+
+
+@router.delete("/{kegiatan_id}", status_code=status.HTTP_204_NO_CONTENT)
+def hapus_kegiatan(kegiatan_id: int, db: Session = Depends(get_db)):
+    db.delete(_ambil_atau_404(db, kegiatan_id))
+    db.commit()

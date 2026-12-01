@@ -5,6 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /code
 
+# Pasang dependensi lebih dulu agar layer ini di-cache selama
+# requirements.txt tidak berubah.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 

@@ -25,8 +25,8 @@ set "APK=%CD%\build\app\outputs\flutter-apk\app-release.apk"
 popd
 :install
 "%ADB%" -d install -r "%APK%" || goto :fail
-"%ADB%" -d shell am start -n id.donordarah.mobile.staging/id.donordarah.mobile.MainActivity || goto :fail
-echo Pada HP pilih HP lewat USB lalu Uji dan hubungkan.
+"%ADB%" -d shell am start -n id.donordarah.mobile.uji/id.donordarah.mobile.MainActivity || goto :fail
+echo Donor Darah Uji 1.1 dibuka. Masuk dengan akun website di HP.
 pause
 exit /b 0
 :fail

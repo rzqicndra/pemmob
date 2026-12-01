@@ -42,7 +42,7 @@ android {
         debug { applicationIdSuffix ".dev"; versionNameSuffix "-dev" }
         release {
             if (localWebsiteBuild) {
-                applicationIdSuffix ".staging"
+                applicationIdSuffix ".uji"
                 versionNameSuffix "-uji"
                 signingConfig signingConfigs.debug
             } else if (keyFile.isFile()) {

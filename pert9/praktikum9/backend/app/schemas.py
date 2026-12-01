@@ -17,15 +17,15 @@ class KegiatanBase(BaseModel):
 
 
 class KegiatanInput(KegiatanBase):
-    """Input POST/PUT dan hasil validasi ulang PATCH."""
+    """Data dari klien untuk POST dan PUT. Aturan bisnis modul 7 dicek di sini."""
 
     @field_validator("judul")
     @classmethod
-    def judul_tidak_kosong(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
+    def judul_tidak_kosong(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
             raise ValueError("judul wajib diisi")
-        return value
+        return v
 
     @model_validator(mode="after")
     def cek_aturan_bisnis(self):
@@ -39,14 +39,13 @@ class KegiatanInput(KegiatanBase):
             self.kategori = "-"
         elif self.kategori not in KATEGORI_PENGELUARAN:
             raise ValueError(
-                "kategori pengeluaran harus salah satu dari: "
-                + ", ".join(KATEGORI_PENGELUARAN)
+                "kategori pengeluaran harus salah satu dari: " + ", ".join(KATEGORI_PENGELUARAN)
             )
         return self
 
 
 class KegiatanPatch(BaseModel):
-    """Field PATCH opsional; validasi ulang setelah digabung dengan data lama."""
+    """PATCH: semua field opsional, hanya yang dikirim yang diubah."""
 
     judul: str | None = None
     tanggal: date | None = None

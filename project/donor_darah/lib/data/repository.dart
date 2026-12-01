@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 import 'api.dart';
 
 class PortalRepository extends ChangeNotifier {
+  PortalRepository({this.endpoint = fixedBase});
+  final String endpoint;
   Api? _api;
   Data? _tokens;
   Future<void>? _refreshing;
@@ -24,26 +26,34 @@ class PortalRepository extends ChangeNotifier {
   bool get donor => profile?['role'] == 'donor';
   bool get signedIn => profile != null;
   bool get hasSession => _tokens != null;
-  bool get configured => _api != null;
   String get origin => _api?.base ?? '';
   Future<void> start() async {
     error = null;
     try {
-      final host = fixedBase.isNotEmpty
-          ? fixedBase
-          : (canChooseServer
-                ? await device.invokeMethod<String>('readHost') ?? ''
+      final emulator =
+          endpoint.isEmpty &&
+          localTesting &&
+          await device.invokeMethod<bool>('isEmulator') == true;
+      final host = endpoint.isNotEmpty
+          ? endpoint
+          : (localTesting
+                ? (emulator
+                      ? 'http://10.0.2.2:18080'
+                      : 'http://127.0.0.1:18080')
                 : '');
-      if (host.isNotEmpty) {
-        _api?.client.close();
-        _api = Api(baseUrl(host));
-        final raw = await device.invokeMethod<String>('readSession');
-        if (raw != null) {
-          final d = jsonDecode(raw) as Data;
-          if (d['origin'] == origin) {
-            _tokens = d;
-            await loadProfile();
-          }
+      if (host.isEmpty) {
+        throw const ApiError(
+          'Layanan belum tersedia. Hubungi pengelola Donor Darah.',
+        );
+      }
+      _api?.client.close();
+      _api = Api(baseUrl(host));
+      final raw = await device.invokeMethod<String>('readSession');
+      if (raw != null) {
+        final saved = jsonDecode(raw) as Data;
+        if (saved['origin'] == origin) {
+          _tokens = saved;
+          await loadProfile();
         }
       }
     } catch (e) {
@@ -57,35 +67,30 @@ class PortalRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> useServer(String text, {bool demo = false}) async {
-    if (!canChooseServer || fixedBase.isNotEmpty) {
-      throw const ApiError('Alamat API ditetapkan saat build rilis.');
+  Future<String?> googleClientId() async =>
+      Api.read(
+            await _api!.send('GET', '/v1/auth/providers'),
+          )['google_client_id']
+          as String?;
+
+  Future<Data> google(
+    String idToken, {
+    Data? registration,
+    String? password,
+  }) async {
+    final session = ++_session;
+    final result = await auth('google', {
+      'id_token': idToken,
+      if (registration != null) 'registration': registration,
+      if (password != null) 'password': password,
+    });
+    if (result.containsKey('access_token')) {
+      _refreshing = null;
+      await _persist(result, session);
+      profile = result['profile'];
+      notifyListeners();
     }
-    final next = Api(baseUrl(text));
-    try {
-      final h = Api.read(await next.send('GET', '/health'));
-      if (h['service'] != 'donor-darah-mobile' || h['api'] != 1) {
-        throw const ApiError('Alamat ini bukan API Donor Darah.');
-      }
-      if (h['mode'] != (demo ? 'demo' : 'website')) {
-        throw ApiError(
-          demo
-              ? 'Alamat ini bukan server simulasi.'
-              : 'Server belum terhubung dalam mode website. Periksa Hubungkan-Website.sh di WSL.',
-        );
-      }
-      if (Api.read(await next.send('GET', '/ready'))['ready'] != true) {
-        throw const ApiError('Database server belum siap.');
-      }
-      await device.invokeMethod<void>('writeHost', next.base);
-    } catch (_) {
-      next.client.close();
-      rethrow;
-    }
-    await clear();
-    _api?.client.close();
-    _api = next;
-    notifyListeners();
+    return result;
   }
 
   Future<void> clear() async {

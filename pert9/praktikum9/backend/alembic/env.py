@@ -1,37 +1,34 @@
 from logging.config import fileConfig
 
-from alembic import context
-from sqlalchemy import create_engine, pool
+from sqlalchemy import create_engine
 
-from app import models  # noqa: F401 - mendaftarkan tabel pada Base.metadata
+from alembic import context
+from app import models  # noqa: F401  (mendaftarkan semua tabel ke Base.metadata)
 from app.config import settings
 from app.database import Base
 
-config = context.config
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+# Aktifkan pengaturan log dari alembic.ini agar langkah migrasi tercetak.
+if context.config.config_file_name is not None:
+    fileConfig(context.config.config_file_name)
 
+# Metadata dipakai `alembic revision --autogenerate` untuk membandingkan
+# model Python dengan isi database.
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    context.configure(
-        url=settings.database_url,
-        target_metadata=target_metadata,
-        literal_binds=True,
-        dialect_opts={"paramstyle": "named"},
-    )
+    """Mode offline: hanya mencetak SQL (alembic upgrade head --sql)."""
+    context.configure(url=settings.database_url, target_metadata=target_metadata)
     with context.begin_transaction():
         context.run_migrations()
 
 
 def run_migrations_online() -> None:
-    engine = create_engine(settings.database_url, poolclass=pool.NullPool)
+    engine = create_engine(settings.database_url)
     with engine.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
-    engine.dispose()
 
 
 if context.is_offline_mode():

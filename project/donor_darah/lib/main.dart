@@ -28,9 +28,7 @@ class DonorApp extends StatelessWidget {
         ? 'member'
         : r.error != null
         ? 'error'
-        : r.configured
-        ? 'login'
-        : 'server';
+        : 'login';
     return MaterialApp(
       key: ValueKey(screen),
       title: 'Donor Darah',
@@ -44,7 +42,6 @@ class DonorApp extends StatelessWidget {
           body: Center(child: CircularProgressIndicator()),
         ),
         'login' => LoginPage(r),
-        'server' => ServerPage(r),
         'member' => Portal(r),
         _ => Scaffold(
           appBar: AppBar(title: const Text('Donor Darah')),

@@ -71,13 +71,19 @@ echo [4/7] Menyalin APK, konfigurasi, dan perintah Windows...
 copy /Y "%SOURCE_ROOT%*.cmd" "%TARGET_FULL%\" >nul
 copy /Y "%SOURCE_ROOT%*.sh" "%TARGET_FULL%\" >nul
 copy /Y "%SOURCE_ROOT%*.yml" "%TARGET_FULL%\" >nul
+copy /Y "%SOURCE_ROOT%.gitignore" "%TARGET_FULL%\" >nul
+if errorlevel 1 goto :copy_failed
 copy /Y "%SOURCE_ROOT%README.md" "%TARGET_FULL%\" >nul
+if exist "%SOURCE_ROOT%Tampilan-Android.png" copy /Y "%SOURCE_ROOT%Tampilan-Android.png" "%TARGET_FULL%\" >nul
+if exist "%SOURCE_ROOT%UJI.md" copy /Y "%SOURCE_ROOT%UJI.md" "%TARGET_FULL%\" >nul
+if exist "%SOURCE_ROOT%google-client-id.txt" copy /Y "%SOURCE_ROOT%google-client-id.txt" "%TARGET_FULL%\" >nul
+if not exist "%TARGET_FULL%\google-client-id.txt" if defined BACKUP if exist "%BACKUP%\google-client-id.txt" copy /Y "%BACKUP%\google-client-id.txt" "%TARGET_FULL%\" >nul
 if exist "%SOURCE_ROOT%DonorDarah-Website-Uji.apk" copy /Y "%SOURCE_ROOT%DonorDarah-Website-Uji.apk" "%TARGET_FULL%\" >nul
 
 if not exist "%TARGET_FULL%\pubspec.yaml" goto :copy_failed
 if not exist "%TARGET_FULL%\backend\app\main.py" goto :copy_failed
 if not exist "%TARGET_FULL%\integrasi\konfigurasi.php" goto :copy_failed
-if not exist "%TARGET_FULL%\DonorDarah-Website-Uji.apk" goto :copy_failed
+if exist "%SOURCE_ROOT%DonorDarah-Website-Uji.apk" if not exist "%TARGET_FULL%\DonorDarah-Website-Uji.apk" goto :copy_failed
 
 cd /d "%TARGET_FULL%"
 where flutter >nul 2>&1

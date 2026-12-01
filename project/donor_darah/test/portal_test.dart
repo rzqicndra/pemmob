@@ -17,6 +17,8 @@ class FakePortal extends PortalRepository {
       'status_verifikasi': status,
     };
   }
+  @override
+  Future<String?> googleClientId() async => null;
   int submitted = 0;
   @override
   Future<void> loadProfile() async {}

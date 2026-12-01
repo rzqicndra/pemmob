@@ -12,8 +12,5 @@ def beranda():
 
 @app.get("/health")
 def health():
-    """Memeriksa apakah server API berjalan (Modul 8 Bagian B-F)."""
-    return {
-        "status": "ok",
-        "waktu_server": datetime.now().isoformat(timespec="seconds"),
-    }
+    """Dipakai aplikasi Flutter untuk memastikan server dapat dihubungi."""
+    return {"status": "ok", "waktu_server": datetime.now().isoformat(timespec="seconds")}

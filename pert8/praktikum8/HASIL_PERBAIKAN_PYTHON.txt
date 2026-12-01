@@ -1,6 +1,0 @@
-PERBAIKAN EDITOR PYTHON - PRAKTIKUM 8 A-F
-Root: C:\Users\Rizqi\pemmob\pert8\praktikum8
-Python interpreter: C:\Users\Rizqi\pemmob\pert8\praktikum8\backend\.venv\Scripts\python.exe
-Pip: BERHASIL
-Python syntax: BERHASIL
-Import Python: GAGAL

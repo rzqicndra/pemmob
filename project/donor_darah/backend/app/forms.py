@@ -100,15 +100,24 @@ class Contact(Form):
             raise ValueError("Lengkapi nama institusi dan nomor izin.")
 
 
-class Register(Contact):
+class RegistrationProfile(Contact):
     role: Literal["donor", "pemohon_donor"]
-    email: Email
-    password: Pwd
 
     @model_validator(mode="after")
     def complete(self):
         self.check_for(self.role)
         return self
+
+
+class Register(RegistrationProfile):
+    email: Email
+    password: Pwd
+
+
+class GoogleLogin(Form):
+    id_token: st(16384)
+    registration: RegistrationProfile | None = None
+    password: Annotated[str, Field(min_length=1, max_length=256)] | None = None
 
 
 class Booking(Form):

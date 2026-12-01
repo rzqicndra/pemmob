@@ -12,7 +12,6 @@ if not exist "backend\app\main.py" goto :structure_fail
 if not exist "backend\requirements.txt" goto :structure_fail
 if not exist "integrasi\konfigurasi.php" goto :structure_fail
 if not exist "compose.mobile.yml" goto :structure_fail
-if not exist "DonorDarah-Website-Uji.apk" goto :structure_fail
 
 where flutter >nul 2>&1 || (echo Flutter belum tersedia di PATH. & goto :fail)
 echo [1/3] flutter doctor...

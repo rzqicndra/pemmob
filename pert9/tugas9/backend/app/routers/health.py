@@ -10,38 +10,26 @@ from ..database import engine
 router = APIRouter(tags=["health"])
 
 
-@router.get("/")
-def beranda():
-    return {"pesan": "TabungKu API Tugas 9. Dokumentasi: /docs"}
-
-
 @router.get("/health")
 def health():
+    """Status API sekaligus koneksi database (503 bila database mati)."""
     waktu = datetime.now().isoformat(timespec="seconds")
-
     try:
-        with engine.connect() as connection:
-            mysql_version = connection.execute(text("SELECT VERSION()")).scalar_one()
-    except SQLAlchemyError:
+        with engine.connect() as conn:
+            versi = conn.execute(text("SELECT VERSION()")).scalar_one()
+    except SQLAlchemyError as e:
         return JSONResponse(
             status_code=503,
             content={
-                "status": "ok",
+                "status": "error",
                 "waktu_server": waktu,
                 "database": "error",
-                "mysql_version": None,
-                "detail": "Database tidak dapat dihubungi",
+                "detail": str(e.__cause__ or e).splitlines()[0],
             },
         )
-
     return {
         "status": "ok",
         "waktu_server": waktu,
         "database": "ok",
-        "mysql_version": mysql_version,
+        "mysql_version": versi,
     }
-
-
-@router.get("/info")
-def info():
-    return {"nama_aplikasi": "TabungKu", "versi": "0.3.0", "zona_waktu": "Asia/Jakarta"}

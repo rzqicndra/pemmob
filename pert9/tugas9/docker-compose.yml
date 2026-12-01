@@ -1,4 +1,7 @@
-name: tabungku-pert9-tugas
+# TabungKu Cloud: semua layanan backend dijalankan dengan satu perintah:
+#   cp .env.example .env
+#   docker compose up -d --build
+name: tabungku
 
 services:
   mysql:
@@ -11,7 +14,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       TZ: Asia/Jakarta
     ports:
-      - "127.0.0.1:3307:3306"
+      - "3307:3306" # 3307 di laptop agar tidak bentrok dengan MySQL/XAMPP lokal
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -30,19 +33,24 @@ services:
     ports:
       - "8000:8000"
     volumes:
+      # Seluruh folder backend dipasang ke container: perubahan kode langsung
+      # dipakai (auto-reload) dan berkas migrasi baru muncul di laptop.
       - ./backend:/code
     depends_on:
       mysql:
         condition: service_healthy
 
+  # Antarmuka web untuk melihat isi database: http://localhost:8081
+  # Server: mysql, user/password sesuai .env
   adminer:
     image: adminer:5
     restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
     ports:
-      - "127.0.0.1:8081:8080"
+      - "8081:8080"
     depends_on:
-      mysql:
-        condition: service_healthy
+      - mysql
 
 volumes:
   mysql_data:

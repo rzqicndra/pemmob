@@ -73,11 +73,11 @@ def roles(c, uid):
 def role(c, u):
     if u.status != "active":
         raise HTTPException(403, "Akun sedang dibatasi oleh pengelola.")
-    if not u.email_verified_at:
-        raise HTTPException(403, "Verifikasi email terlebih dahulu.")
     names = roles(c, u.id)
     if len(names) != 1 or not names.issubset(PUBLIC):
         raise HTTPException(403, "Akun ini menggunakan panel web.")
+    if not u.email_verified_at:
+        raise HTTPException(403, "Verifikasi email terlebih dahulu.", headers={"X-Auth-Action": "verify_email"})
     return next(iter(names))
 
 

@@ -153,26 +153,9 @@ class _Need extends State<NeedForm> with Fields {
       Heading('Kebutuhan darah', text: widget.r.profile?['nama_rumah_sakit']),
       field('pasien', 'Referensi pasien', max: 150),
       field('dokter', 'Nama dokter', max: 255),
-      Row(
-        children: [
-          Expanded(
-            child: choice(
-              'Golongan darah',
-              g,
-              groups,
-              (v) => setState(() => g = v),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: choice(
-              'Rhesus',
-              rh,
-              rhValues,
-              (v) => setState(() => rh = v),
-            ),
-          ),
-        ],
+      FormPair(
+        choice('Golongan darah', g, groups, (v) => setState(() => g = v)),
+        choice('Rhesus', rh, rhValues, (v) => setState(() => rh = v)),
       ),
       field('jumlah', 'Jumlah kantong (1–100)', type: TextInputType.number),
       choice('Tingkat urgensi', urgency, {
@@ -180,14 +163,24 @@ class _Need extends State<NeedForm> with Fields {
         'urgent': 'Mendesak',
         'emergency': 'Darurat',
       }, (v) => setState(() => urgency = v)),
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: const Text('Dibutuhkan pada'),
-        subtitle: Text(
-          when == null ? 'Pilih tanggal dan jam' : fmt(when!.toIso8601String()),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: InkWell(
+          onTap: busy ? null : chooseDate,
+          borderRadius: BorderRadius.circular(12),
+          child: InputDecorator(
+            decoration: const InputDecoration(
+              labelText: 'Dibutuhkan pada',
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              suffixIcon: Icon(Icons.schedule),
+            ),
+            child: Text(
+              when == null
+                  ? 'Pilih tanggal dan jam'
+                  : fmt(when!.toIso8601String()),
+            ),
+          ),
         ),
-        leading: const Icon(Icons.schedule),
-        onTap: busy ? null : chooseDate,
       ),
       field(
         'catatan',

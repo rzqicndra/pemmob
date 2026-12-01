@@ -1,51 +1,81 @@
 from datetime import date, timedelta
-from fastapi import APIRouter, Depends, HTTPException, Query
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
+
 from ..database import get_db
 from ..models import Kegiatan, Tipe
-from ..schemas import KategoriTotal, LaporanHarian, RingkasanHarian
+from ..schemas import LaporanHarian, RingkasanHari, TotalKategori
 
-router = APIRouter(prefix='/laporan', tags=['laporan'])
+router = APIRouter(prefix="/laporan", tags=["laporan"])
+
+MAKS_HARI = 31
 
 
-def agregat():
-    """Ekspresi SQL: database menghitung seluruh jumlah, bukan Python."""
-    return (
-        func.count(Kegiatan.id).label('jumlah_kegiatan'),
-        func.coalesce(func.sum(case((Kegiatan.selesai.is_(True), 1), else_=0)), 0).label('selesai'),
-        func.coalesce(func.sum(case((Kegiatan.tipe == Tipe.pemasukan, Kegiatan.nominal), else_=0)), 0).label('pemasukan'),
-        func.coalesce(func.sum(case((Kegiatan.tipe == Tipe.pengeluaran, Kegiatan.nominal), else_=0)), 0).label('pengeluaran'),
+def _ringkasan_per_tanggal(db: Session, mulai: date, sampai: date) -> list[RingkasanHari]:
+    """Satu query GROUP BY tanggal, lalu tanggal tanpa kegiatan diisi 0."""
+
+    def jumlah_jika(kondisi, nilai):
+        return func.coalesce(func.sum(case((kondisi, nilai), else_=0)), 0)
+
+    stmt = (
+        select(
+            Kegiatan.tanggal,
+            func.count().label("jumlah"),
+            jumlah_jika(Kegiatan.selesai.is_(True), 1).label("selesai"),
+            jumlah_jika(Kegiatan.tipe == Tipe.pemasukan, Kegiatan.nominal).label("masuk"),
+            jumlah_jika(Kegiatan.tipe == Tipe.pengeluaran, Kegiatan.nominal).label("keluar"),
+        )
+        .where(Kegiatan.tanggal.between(mulai, sampai))
+        .group_by(Kegiatan.tanggal)
     )
+    per_tanggal = {baris.tanggal: baris for baris in db.execute(stmt)}
+
+    hasil = []
+    hari = mulai
+    while hari <= sampai:
+        b = per_tanggal.get(hari)
+        masuk = int(b.masuk) if b else 0
+        keluar = int(b.keluar) if b else 0
+        hasil.append(
+            RingkasanHari(
+                tanggal=hari,
+                jumlah_kegiatan=b.jumlah if b else 0,
+                selesai=int(b.selesai) if b else 0,
+                pemasukan=masuk,
+                pengeluaran=keluar,
+                tabungan=masuk - keluar,
+            )
+        )
+        hari += timedelta(days=1)
+    return hasil
 
 
-def ringkasan(tanggal, row=None):
-    angka = {k: int(row[k]) if row is not None else 0 for k in ('jumlah_kegiatan', 'selesai', 'pemasukan', 'pengeluaran')}
-    return RingkasanHarian(tanggal=tanggal, **angka, tabungan=angka['pemasukan'] - angka['pengeluaran'])
+@router.get("/harian", response_model=LaporanHarian)
+def laporan_harian(tanggal: date, db: Session = Depends(get_db)):
+    """Ringkasan satu hari + total pengeluaran per kategori."""
+    ringkasan = _ringkasan_per_tanggal(db, tanggal, tanggal)[0]
+
+    stmt = (
+        select(Kegiatan.kategori, func.sum(Kegiatan.nominal).label("total"))
+        .where(Kegiatan.tanggal == tanggal, Kegiatan.tipe == Tipe.pengeluaran)
+        .group_by(Kegiatan.kategori)
+        .order_by(func.sum(Kegiatan.nominal).desc())
+    )
+    per_kategori = [
+        TotalKategori(kategori=b.kategori, total=int(b.total)) for b in db.execute(stmt)
+    ]
+    return LaporanHarian(**ringkasan.model_dump(), per_kategori=per_kategori)
 
 
-@router.get('/harian', response_model=LaporanHarian)
-def harian(tanggal: date = Query(examples=['2026-10-06']), db: Session = Depends(get_db)):
-    row = db.execute(select(*agregat()).where(Kegiatan.tanggal == tanggal)).mappings().one()
-    total = func.sum(Kegiatan.nominal).label('total')
-    kategori = db.execute(select(Kegiatan.kategori, total)
-                          .where(Kegiatan.tanggal == tanggal, Kegiatan.tipe == Tipe.pengeluaran)
-                          .group_by(Kegiatan.kategori).order_by(total.desc(), Kegiatan.kategori.asc())).all()
-    return LaporanHarian(**ringkasan(tanggal, row).model_dump(),
-                         per_kategori=[KategoriTotal(kategori=k, total=int(t)) for k, t in kategori])
-
-
-@router.get('/rentang', response_model=list[RingkasanHarian])
-def rentang(mulai: date = Query(examples=['2026-10-05']), sampai: date = Query(examples=['2026-10-07']),
-            db: Session = Depends(get_db)):
-    jumlah_hari = (sampai - mulai).days + 1
-    if not 1 <= jumlah_hari <= 31:
-        raise HTTPException(400, 'Rentang harus berurutan dan maksimal 31 hari (inklusif)')
-    # Tepat satu query agregat GROUP BY tanggal, termasuk filter rentang.
-    rows = db.execute(select(Kegiatan.tanggal, *agregat())
-                      .where(Kegiatan.tanggal.between(mulai, sampai))
-                      .group_by(Kegiatan.tanggal).order_by(Kegiatan.tanggal)).mappings()
-    per_hari = {row['tanggal']: row for row in rows}
-    # Loop hanya mengisi tanggal kosong, maksimal 31; tidak memuat baris kegiatan.
-    return [ringkasan(hari, per_hari.get(hari)) for hari in
-            (mulai + timedelta(days=i) for i in range(jumlah_hari))]
+@router.get("/rentang", response_model=list[RingkasanHari])
+def laporan_rentang(mulai: date, sampai: date, db: Session = Depends(get_db)):
+    """Ringkasan setiap hari dari `mulai` sampai `sampai` (maksimal 31 hari)."""
+    if sampai < mulai:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Tanggal sampai harus setelah tanggal mulai"
+        )
+    if (sampai - mulai).days + 1 > MAKS_HARI:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Rentang maksimal {MAKS_HARI} hari")
+    return _ringkasan_per_tanggal(db, mulai, sampai)

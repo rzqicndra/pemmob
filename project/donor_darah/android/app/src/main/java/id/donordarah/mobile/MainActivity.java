@@ -57,8 +57,12 @@ public class MainActivity extends FlutterActivity {
         new MethodChannel(engine.getDartExecutor().getBinaryMessenger(),"donordarah/device").setMethodCallHandler((call,result) -> {
             try {
                 switch(call.method) {
-                    case "readHost": result.success(prefs().getString("host", "")); break;
-                    case "writeHost": prefs().edit().putString("host",(String)call.arguments).apply();result.success(null);break;
+                    case "isEmulator":
+                        result.success(android.os.Build.MODEL.contains("sdk_gphone")
+                                || android.os.Build.PRODUCT.startsWith("sdk")
+                                || android.os.Build.HARDWARE.equals("ranchu")
+                                || android.os.Build.HARDWARE.equals("goldfish"));
+                        break;
                     case "readSession": {
                         String val=prefs().getString("session",null);
                         if(val==null){result.success(null);break;}
@@ -138,4 +142,3 @@ public class MainActivity extends FlutterActivity {
     }
     @Override protected void onDestroy(){files.shutdown();super.onDestroy();}
 }
-

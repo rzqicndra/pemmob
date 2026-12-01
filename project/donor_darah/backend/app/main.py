@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError, OperationalError
-from . import auth, db, security, service
+from . import auth, db, google_login, security, service
 
 
 def make_app(engine=None, mailer=None):
@@ -25,7 +25,7 @@ def make_app(engine=None, mailer=None):
 
     app = FastAPI(
         title="Donor Darah",
-        version="1.0",
+        version="1.1",
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
@@ -86,6 +86,7 @@ def make_app(engine=None, mailer=None):
         )
         return JSONResponse({"ready": ok}, 200 if ok else 503)
 
+    app.include_router(google_login.router)
     app.include_router(auth.router)
     app.include_router(service.router)
     return app

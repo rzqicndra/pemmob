@@ -83,15 +83,12 @@ void main() {
     expect(find.text('REG-UJI-01'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
-  testWidgets('Pilihan USB dan emulator menunjuk API website', (t) async {
-    await t.pumpWidget(MaterialApp(home: ServerPage(SchedulePortal())));
+  testWidgets('Langsung masuk tanpa pengaturan server', (t) async {
+    await t.pumpWidget(MaterialApp(home: LoginPage(SchedulePortal())));
     await t.pumpAndSettle();
-    expect(find.text('http://127.0.0.1:18080'), findsOneWidget);
-    await t.tap(find.text('Emulator'));
-    await t.pump();
-    expect(find.text('http://10.0.2.2:18080'), findsOneWidget);
-    await t.tap(find.text('Demo terpisah'));
-    await t.pump();
-    expect(find.text('http://10.0.2.2:8000'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('Hubungkan ke website'), findsNothing);
+    expect(find.text('Verifikasi email saya'), findsNothing);
+    expect(find.text('Buat akun'), findsOneWidget);
   });
 }

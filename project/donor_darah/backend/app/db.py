@@ -239,3 +239,10 @@ mail_outbox = Table(
     s("digest", 64, nullable=False), C("payload", LargeBinary, nullable=False),
     C("available_at", DT, nullable=False, index=True), C("expires_at", DT, nullable=False),
 )
+
+
+google_identities = Table(
+    "mobile_google_identities", mobile,
+    C("subject_hash", S(64), primary_key=True),
+    fk("user_id", unique=True, nullable=False),
+)

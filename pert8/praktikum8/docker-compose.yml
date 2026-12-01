@@ -1,3 +1,6 @@
+# TabungKu Cloud: semua layanan backend dijalankan dengan satu perintah:
+#   cp .env.example .env
+#   docker compose up -d --build
 name: tabungku
 
 services:
@@ -11,7 +14,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       TZ: Asia/Jakarta
     ports:
-      - "3307:3306"
+      - "3307:3306" # 3307 di laptop agar tidak bentrok dengan MySQL/XAMPP lokal
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -30,7 +33,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend/app:/code/app
+      - ./backend/app:/code/app # kode di laptop langsung dipakai container (auto-reload)
     depends_on:
       mysql:
         condition: service_healthy

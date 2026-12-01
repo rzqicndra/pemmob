@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import '../data/api.dart';
@@ -33,6 +34,12 @@ ThemeData theme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(80, 50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     ),
@@ -251,10 +258,16 @@ mixin Fields<T extends StatefulWidget> on State<T> {
     int lines = 1,
     int? max,
     String initial = '',
+    String? Function(String)? check,
+    Iterable<String>? autofill,
+    bool digits = false,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: TextFormField(
+      key: ValueKey(key),
       controller: ctrl(key, initial),
+      autofillHints: autofill,
+      inputFormatters: digits ? [FilteringTextInputFormatter.digitsOnly] : null,
       enabled: !busy,
       keyboardType: type,
       obscureText: secret && !reveal,
@@ -284,7 +297,7 @@ mixin Fields<T extends StatefulWidget> on State<T> {
             !(s ?? '').contains(RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$'))) {
           return 'Periksa alamat email.';
         }
-        return null;
+        return check?.call(s ?? '');
       },
     ),
   );
@@ -315,11 +328,35 @@ mixin Fields<T extends StatefulWidget> on State<T> {
   );
   Widget fields(List<Widget> children) => Form(
     key: form,
-    child: ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-      children: [...children, if (error != null) Failure(error!)],
+    child: SafeArea(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [...children, if (error != null) Failure(error!)],
+            ),
+          ),
+        ),
+      ),
     ),
   );
+  bool valid() {
+    final invalid = form.currentState!.validateGranularly();
+    if (invalid.isEmpty) {
+      return true;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && invalid.first.mounted) {
+        Scrollable.ensureVisible(invalid.first.context, alignment: .22);
+      }
+    });
+    return false;
+  }
+
   Future<void> act(Future<void> Function() fn) async {
     if (busy) {
       return;
@@ -375,4 +412,96 @@ class OrganizationLink extends StatelessWidget {
       child: Text(title),
     );
   }
+}
+
+class BirthField extends StatelessWidget {
+  const BirthField(this.date, this.onChanged, {super.key});
+  final DateTime? date;
+  final ValueChanged<DateTime>? onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final year = today.year - 17;
+    final last = DateTime(
+      year,
+      today.month,
+      today.day.clamp(1, DateUtils.getDaysInMonth(year, today.month)),
+    );
+    final first = DateTime(1900);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FormField<DateTime>(
+        initialValue: date,
+        validator: (v) => v == null || v.isBefore(first) || v.isAfter(last)
+            ? 'Pilih tanggal lahir yang sesuai.'
+            : null,
+        builder: (field) => Semantics(
+          button: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onChanged == null
+                ? null
+                : () async {
+                    final current = field.value;
+                    final selected = await showDatePicker(
+                      context: context,
+                      firstDate: first,
+                      lastDate: last,
+                      initialDate:
+                          current != null &&
+                              !current.isAfter(last) &&
+                              !current.isBefore(first)
+                          ? current
+                          : last,
+                      initialDatePickerMode: DatePickerMode.year,
+                      helpText: 'Pilih tanggal lahir',
+                    );
+                    if (field.mounted && selected != null) {
+                      field.didChange(selected);
+                      onChanged?.call(selected);
+                    }
+                  },
+            child: InputDecorator(
+              decoration: InputDecoration(
+                labelText: 'Tanggal lahir',
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                suffixIcon: const Icon(Icons.calendar_today_outlined),
+                errorText: field.errorText,
+              ),
+              child: Text(
+                field.value == null
+                    ? 'Pilih tanggal'
+                    : fmt(field.value!.toIso8601String(), time: false),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class FormPair extends StatelessWidget {
+  const FormPair(this.first, this.second, {super.key});
+  final Widget first, second;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, size) {
+      if (size.maxWidth < 368 ||
+          MediaQuery.textScalerOf(context).scale(16) > 21) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [first, second],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: first),
+          const SizedBox(width: 12),
+          Expanded(child: second),
+        ],
+      );
+    },
+  );
 }

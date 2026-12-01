@@ -171,15 +171,21 @@ def schedules(
     items = []
     for row in rows[:limit]:
         avail = max(0, row["kuota"] - row["terisi"])
+        if row["pernah_daftar"]:
+            state = "registered"
+        elif avail == 0:
+            state = "full"
+        elif now < row["pendaftaran_dibuka_pada"]:
+            state = "upcoming"
+        elif now > row["pendaftaran_ditutup_pada"]:
+            state = "closed"
+        else:
+            state = "open"
         items.append(
             dict(
                 **rowdata(row),
-                sisa=avail,
-                bisa_daftar=not row["pernah_daftar"]
-                and avail > 0
-                and row["pendaftaran_dibuka_pada"]
-                <= now
-                <= row["pendaftaran_ditutup_pada"],
+                status_pendaftaran=state, sisa=avail,
+                bisa_daftar=state == "open",
             )
         )
     return dict(items=items, next=offset + limit if len(rows) > limit else None)

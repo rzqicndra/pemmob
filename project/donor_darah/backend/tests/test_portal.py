@@ -200,6 +200,9 @@ def test_booking_cancel_capacity_replay(api):
     r = c.post(path, headers=key, json=answers)
     assert r.status_code == 201, r.text
     assert c.post(path, headers=key, json=answers).json() == r.json()
+    full = next(x for x in c.get("/v1/jadwal", headers=other).json()["items"] if x["id"] == 2)
+    assert full["status_pendaftaran"] == "full" and not full["bisa_daftar"]
+    assert all(x["id"] != 2 for x in c.get("/v1/jadwal?tersedia=true", headers=other).json()["items"])
     assert c.post(path, headers=new(other), json=answers).status_code == 409
     assert c.get("/v1/pendaftaran", headers=other).json()["items"] == []
     cancel = "/v1/pendaftaran/" + str(r.json()["id"]) + "/batal"

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/api.dart';
 import '../data/repository.dart';
@@ -188,8 +189,22 @@ class _Records extends State<Records> {
   String query = '';
   bool available = false;
   final search = TextEditingController();
+  Timer? debounce;
+  void applySearch() {
+    debounce?.cancel();
+    query = search.text.trim();
+    fetch();
+  }
+
+  void resetFilter() {
+    search.clear();
+    available = false;
+    applySearch();
+  }
+
   @override
   void dispose() {
+    debounce?.cancel();
     search.dispose();
     super.dispose();
   }
@@ -325,30 +340,7 @@ class _Records extends State<Records> {
     final rows = <Widget>[];
     switch (path) {
       case '/jadwal':
-        title = x['judul'];
-        rows.addAll([
-          line('Lokasi', x['lokasi']),
-          line('Alamat', x['alamat']),
-          line('Mulai', fmt(x['mulai_pada'])),
-          line('Kuota tersisa', '${x["sisa"]} dari ${x["kuota"]}'),
-          line('Pendaftaran ditutup', fmt(x['pendaftaran_ditutup_pada'])),
-          line('Keterangan', x['deskripsi']),
-          if (x['bisa_daftar'] == true)
-            TextButton(
-              onPressed: () => send(Screening(widget.r, x)),
-              child: const Text('Daftar donor'),
-            )
-          else
-            line(
-              'Pendaftaran',
-              x['pernah_daftar'] == true
-                  ? 'Sudah pernah terdaftar'
-                  : x['sisa'] == 0
-                  ? 'Kuota penuh'
-                  : 'Di luar masa pendaftaran',
-            ),
-        ]);
-        break;
+        return ScheduleCard(x, onBook: () => send(Screening(widget.r, x)));
       case '/pendaftaran':
         title = x['judul'];
         rows.addAll([
@@ -464,34 +456,48 @@ class _Records extends State<Records> {
               maxLength: 100,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                labelText: 'Cari jadwal, lokasi, atau kota',
+                labelText: 'Cari jadwal atau lokasi',
                 counterText: '',
-                suffixIcon: IconButton(
-                  tooltip: 'Cari jadwal',
-                  icon: const Icon(Icons.search),
-                  onPressed: () {
-                    query = search.text.trim();
-                    fetch();
-                  },
-                ),
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Hapus pencarian',
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          search.clear();
+                          applySearch();
+                        },
+                      ),
               ),
-              onSubmitted: (value) {
-                query = value.trim();
-                fetch();
+              onChanged: (_) {
+                setState(() {});
+                debounce?.cancel();
+                debounce = Timer(
+                  const Duration(milliseconds: 350),
+                  applySearch,
+                );
               },
+              onSubmitted: (_) => applySearch(),
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilterChip(
-                label: const Text('Bisa didaftari'),
-                selected: available,
-                onSelected: (value) {
-                  available = value;
-                  query = search.text.trim();
-                  fetch();
-                },
-              ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final openOnly in [false, true])
+                  ChoiceChip(
+                    label: Text(
+                      openOnly ? 'Pendaftaran terbuka' : 'Semua jadwal',
+                    ),
+                    selected: available == openOnly,
+                    onSelected: (_) {
+                      available = openOnly;
+                      applySearch();
+                    },
+                  ),
+              ],
             ),
+            const SizedBox(height: 12),
           ],
           if (path == '/pengajuan') ...[
             if (widget.r.profile?['status_verifikasi'] == 'approved')
@@ -514,14 +520,25 @@ class _Records extends State<Records> {
             CardBox(
               Text(switch (path) {
                 '/jadwal' =>
-                  query.isNotEmpty || available
-                      ? 'Tidak ada jadwal yang sesuai pencarian.'
+                  query.isNotEmpty
+                      ? 'Tidak ada jadwal yang cocok dengan pencarian Anda.'
+                      : available
+                      ? 'Belum ada jadwal yang membuka pendaftaran.'
                       : 'Belum ada jadwal donor yang dipublikasikan.',
                 '/pendaftaran' => 'Anda belum pernah mendaftar donor.',
                 '/pengajuan' => 'Belum ada pengajuan dari institusi ini.',
                 '/distribusi' => 'Belum ada distribusi untuk institusi ini.',
                 _ => 'Belum ada data.',
               }),
+            ),
+          if (path == '/jadwal' &&
+              !loading &&
+              error == null &&
+              items.isEmpty &&
+              (available || query.isNotEmpty))
+            OutlinedButton(
+              onPressed: resetFilter,
+              child: const Text('Tampilkan semua jadwal'),
             ),
           if (!loading && path == '/stok') ...[
             if (updated != null)
@@ -536,6 +553,89 @@ class _Records extends State<Records> {
             OutlinedButton(
               onPressed: loadingMore ? null : () => fetch(more: true),
               child: Text(loadingMore ? 'Memuat…' : 'Muat lebih banyak'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class ScheduleCard extends StatelessWidget {
+  const ScheduleCard(this.event, {super.key, required this.onBook});
+  final Data event;
+  final VoidCallback onBook;
+  @override
+  Widget build(BuildContext c) {
+    final open = event['bisa_daftar'] == true;
+    final booked = event['pernah_daftar'] == true;
+    final location = [event['lokasi'], event['alamat'], event['kota']]
+        .whereType<String>()
+        .map((v) => v.trim())
+        .where((v) => v.isNotEmpty)
+        .toSet()
+        .join(', ');
+    final notes = (event['deskripsi'] as String? ?? '').trim();
+    final deadline = event['pendaftaran_ditutup_pada'];
+    return CardBox(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            fmt(event['mulai_pada']),
+            style: const TextStyle(color: wine, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            event['judul'] as String,
+            style: Theme.of(
+              c,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          if (location.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.place_outlined, size: 20),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(location)),
+                ],
+              ),
+            ),
+          const Divider(height: 24),
+          Text(
+            '${event["sisa"] ?? 0} tempat tersisa',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          if (deadline != null && open)
+            Text('Pendaftaran ditutup ${fmt(deadline)}'),
+          if (notes.isNotEmpty)
+            ExpansionTile(
+              key: PageStorageKey('notes-${event["id"]}'),
+              tilePadding: EdgeInsets.zero,
+              title: const Text('Keterangan kegiatan'),
+              children: [
+                Align(alignment: Alignment.centerLeft, child: Text(notes)),
+              ],
+            ),
+          const SizedBox(height: 12),
+          if (open)
+            Button('Daftar donor', onBook)
+          else
+            Text(
+              booked
+                  ? 'Anda sudah terdaftar'
+                  : switch (event['status_pendaftaran']) {
+                      'full' => 'Kuota penuh',
+                      'upcoming' => 'Pendaftaran belum dibuka',
+                      'closed' => 'Pendaftaran ditutup',
+                      _ =>
+                        event['sisa'] == 0
+                            ? 'Kuota penuh'
+                            : 'Pendaftaran belum tersedia',
+                    },
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
         ],
       ),

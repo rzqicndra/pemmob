@@ -24,8 +24,6 @@ void main() {
             case 'clearSession':
               vault = null;
               return null;
-            case 'writeHost':
-              return null;
             case 'savePdf':
               final bytes = call.arguments['bytes'] as Uint8List;
               saved = String.fromCharCodes(bytes.take(5)) == '%PDF-';
@@ -36,8 +34,8 @@ void main() {
         });
     try {
       await HttpOverrides.runWithHttpOverrides(() async {
-        final r = PortalRepository();
-        await r.useServer('http://127.0.0.1:8000', demo: true);
+        final r = PortalRepository(endpoint: 'http://127.0.0.1:8000');
+        await r.start();
         await r.login('pendonor@example.test', 'DonorDemo2026!');
         expect(r.donor, true);
         expect(vault, isNotNull);

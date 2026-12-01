@@ -24,4 +24,8 @@ $hash = config('hashing.driver', 'bcrypt');
 if (!in_array($hash,['bcrypt','argon','argon2id'],true)) throw new RuntimeException('Driver hash website belum didukung.');
 printf("DATABASE_URL=mysql+pymysql://%s:%s@%s:%d/%s?charset=utf8mb4\n",rawurlencode($config['username']),rawurlencode((string)$config['password']),$host,$config['port'],rawurlencode($config['database']));
 printf("WEBSITE_HASH_DRIVER=%s\nDATA_TIMEZONE=%s\nDONOR_DATA_MODE=website\nMOBILE_MAIL_MODE=laravel\n",$hash==='bcrypt'?'bcrypt':'argon2id',config('app.timezone'));
+$googleId = trim((string) config('services.google.client_id', ''));
+if (preg_match('/^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/D', $googleId)) {
+    printf("WEBSITE_GOOGLE_WEB_CLIENT_ID=%s\n", $googleId);
+}
 file_put_contents('php://stderr',"Website terdeteksi. Mailer Laravel: ".config('mail.default').".\n");

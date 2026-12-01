@@ -175,35 +175,41 @@ def edit(body: f.Contact, req: Request, who=Depends(sec.identity)):
         return profile(c, uid, r)
 
 
+def create_account(c, body, email, password, verified=False):
+    rid = c.scalar(
+        select(d.roles.c.id).where(
+            d.roles.c.name == body.role, d.roles.c.guard_name == "web"
+        )
+    )
+    if not rid:
+        raise HTTPException(503, "Peran belum dikonfigurasi pada website.")
+    uid = c.execute(
+        insert(d.users).values(
+            name=body.name,
+            email=email,
+            password=sec.hash_pw(password),
+            email_verified_at=d.now() if verified else None,
+            nomor_telepon=body.nomor_telepon,
+            status="active",
+            created_at=d.now(),
+            updated_at=d.now(),
+        )
+    ).inserted_primary_key[0]
+    c.execute(
+        insert(d.membership).values(
+            role_id=rid, model_type=sec.MODEL, model_id=uid
+        )
+    )
+    save_profile(c, uid, body.role, body)
+    return uid
+
+
 @router.post("/auth/register", status_code=201)
 def register(body: f.Register, req: Request):
     sec.throttle(req, body.email, "register", 4)
     try:
         with req.app.state.engine.begin() as c:
-            rid = c.scalar(
-                select(d.roles.c.id).where(
-                    d.roles.c.name == body.role, d.roles.c.guard_name == "web"
-                )
-            )
-            if not rid:
-                raise HTTPException(503, "Peran belum dikonfigurasi pada website.")
-            uid = c.execute(
-                insert(d.users).values(
-                    name=body.name,
-                    email=body.email,
-                    password=sec.hash_pw(body.password),
-                    nomor_telepon=body.nomor_telepon,
-                    status="active",
-                    created_at=d.now(),
-                    updated_at=d.now(),
-                )
-            ).inserted_primary_key[0]
-            c.execute(
-                insert(d.membership).values(
-                    role_id=rid, model_type=sec.MODEL, model_id=uid
-                )
-            )
-            save_profile(c, uid, body.role, body)
+            create_account(c, body, body.email, body.password)
             code = sec.issue(c, body.email, "verify")
     except IntegrityError as e:
         raise HTTPException(409, "Email atau nomor izin sudah terdaftar.") from e

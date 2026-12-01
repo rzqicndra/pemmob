@@ -38,9 +38,9 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(device, null));
       await HttpOverrides.runWithHttpOverrides(() async {
-        final repo = PortalRepository(),
+        final repo = PortalRepository(endpoint: 'http://127.0.0.1:18080'),
             id = (await website('jadwal_flutter'))['id'] as int;
-        await repo.useServer('http://127.0.0.1:18080');
+        await repo.start();
         await repo.login('donor-$tag@example.test', env['QA_PWD']!);
         final data = await repo.page('/jadwal?q=$tag&tersedia=true');
         expect(data['items'].first['id'], id);

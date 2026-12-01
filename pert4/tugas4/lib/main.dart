@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import 'post_page.dart';
+import 'pages/post_list_page.dart';
+import 'services/api_service.dart';
 
-void main() => runApp(const MyApp());
+void main() => runApp(MyApp(api: ApiService()));
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final ApiService api;
+  const MyApp({super.key, required this.api});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Praktikum 4',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.blue,
-        useMaterial3: true,
-      ),
-      home: const PostPage(),
+      title: 'Daftar Postingan',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.deepPurple, useMaterial3: true),
+      home: PostListPage(api: api),
     );
   }
 }

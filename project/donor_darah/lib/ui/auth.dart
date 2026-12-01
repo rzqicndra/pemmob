@@ -1,83 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../data/api.dart';
 import '../data/repository.dart';
 import 'design.dart';
-
-class ServerPage extends StatefulWidget {
-  const ServerPage(this.r, {super.key});
-  final PortalRepository r;
-  @override
-  State<ServerPage> createState() => _Server();
-}
-
-class _Server extends State<ServerPage> with Fields {
-  String channel = 'usb';
-  void select(String value) {
-    final address = switch (value) {
-      'usb' => 'http://127.0.0.1:18080',
-      'emulator' => 'http://10.0.2.2:18080',
-      _ => 'http://10.0.2.2:8000',
-    };
-    setState(() {
-      channel = value;
-      ctrl('host').text = address;
-    });
-  }
-
-  @override
-  Widget build(BuildContext c) => Scaffold(
-    appBar: AppBar(title: const Text('Koneksi perangkat uji')),
-    body: fields([
-      const Heading(
-        'Hubungkan ke website',
-        text: 'Pilih perangkat untuk mengakses API dari laptop.',
-      ),
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final item in const {
-            'usb': 'HP lewat USB',
-            'emulator': 'Emulator',
-            'demo': 'Demo terpisah',
-          }.entries)
-            ChoiceChip(
-              label: Text(item.value),
-              selected: channel == item.key,
-              onSelected: busy ? null : (_) => select(item.key),
-            ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text(switch (channel) {
-        'usb' =>
-          'Jalankan Coba-HP-Windows.cmd setelah API website aktif di WSL.',
-        'emulator' =>
-          'Emulator Android Studio mengakses API website melalui laptop.',
-        _ => 'Mode ini memakai data simulasi dari Mulai-Demo-Windows.cmd.',
-      }),
-      const SizedBox(height: 18),
-      field(
-        'host',
-        'Alamat FastAPI',
-        type: TextInputType.url,
-        initial: widget.r.origin.isEmpty
-            ? 'http://127.0.0.1:18080'
-            : widget.r.origin,
-      ),
-      Button(
-        'Uji dan hubungkan',
-        () => act(() async {
-          await widget.r.useServer(val('host'), demo: channel == 'demo');
-          if (c.mounted && Navigator.canPop(c)) {
-            Navigator.pop(c);
-          }
-        }),
-        busy: busy,
-      ),
-    ]),
-  );
-}
+part 'google_flow.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage(this.r, {super.key});
@@ -90,43 +17,34 @@ class _Login extends State<LoginPage> with Fields {
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(
-      title: const Text('Donor Darah'),
-      actions: [
-        if (canChooseServer && fixedBase.isEmpty)
-          IconButton(
-            tooltip: 'Server pengujian',
-            onPressed: () => open(c, ServerPage(widget.r)),
-            icon: const Icon(Icons.dns_outlined),
-          ),
-      ],
+      title: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.bloodtype_outlined, color: wine),
+          SizedBox(width: 8),
+          Text('Donor Darah'),
+        ],
+      ),
     ),
     body: SafeArea(
       child: fields([
-        const SizedBox(height: 24),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            height: 60,
-            width: 60,
-            decoration: BoxDecoration(
-              color: wine,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Icon(
-              Icons.bloodtype_outlined,
-              color: Colors.white,
-              size: 37,
-            ),
-          ),
-        ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
         const Heading(
-          'Masuk ke akun Anda',
-          text:
-              'Gunakan akun pendonor atau pemohon yang terdaftar di Donor Darah.',
+          'Masuk',
+          text: 'Masuk untuk mendaftar donor atau memantau pengajuan darah.',
         ),
-        field('email', 'Email', type: TextInputType.emailAddress),
-        field('password', 'Kata sandi', secret: true),
+        field(
+          'email',
+          'Email',
+          type: TextInputType.emailAddress,
+          autofill: const [AutofillHints.username],
+        ),
+        field(
+          'password',
+          'Kata sandi',
+          secret: true,
+          autofill: const [AutofillHints.password],
+        ),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
@@ -138,20 +56,38 @@ class _Login extends State<LoginPage> with Fields {
         Button(
           'Masuk',
           () => act(() async {
-            if (form.currentState!.validate()) {
-              await widget.r.login(val('email'), ctrl('password').text);
+            if (valid()) {
+              try {
+                await widget.r.login(val('email'), ctrl('password').text);
+              } on ApiError catch (e) {
+                if (e.action != 'verify_email') {
+                  rethrow;
+                }
+                if (c.mounted) {
+                  await open(
+                    c,
+                    CodePage(widget.r, val('email'), allowResend: true),
+                  );
+                }
+              }
             }
           }),
           busy: busy,
         ),
-        const SizedBox(height: 10),
-        OutlinedButton(
-          onPressed: () => open(c, ProfileForm(widget.r, register: true)),
-          child: const Text('Buat akun'),
-        ),
-        TextButton(
-          onPressed: () => open(c, CodePage(widget.r, val('email'))),
-          child: const Text('Verifikasi email saya'),
+        GoogleEntry(widget.r),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Belum punya akun?'),
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () => open(c, ProfileForm(widget.r, register: true)),
+              child: const Text('Buat akun'),
+            ),
+          ],
         ),
         const OrganizationLink('Kebijakan privasi', privacyUrl),
       ]),
@@ -160,9 +96,10 @@ class _Login extends State<LoginPage> with Fields {
 }
 
 class ProfileForm extends StatefulWidget {
-  const ProfileForm(this.r, {super.key, this.register = false});
+  const ProfileForm(this.r, {super.key, this.register = false, this.identity});
   final PortalRepository r;
   final bool register;
+  final GoogleCredential? identity;
   @override
   State<ProfileForm> createState() => _ProfileForm();
 }
@@ -193,82 +130,55 @@ class _ProfileForm extends State<ProfileForm> with Fields {
         field(
           key,
           title,
-          initial: p[key]?.toString() ?? '',
+          initial:
+              p[key]?.toString() ??
+              (key == 'name' ? widget.identity?.name : null) ??
+              '',
           type: type,
           max: max,
         );
     return Scaffold(
-      appBar: AppBar(title: Text(reg ? 'Buat akun' : 'Ubah profil')),
+      appBar: AppBar(
+        title: Text(
+          reg
+              ? (widget.identity != null ? 'Lengkapi profil' : 'Buat akun')
+              : 'Ubah profil',
+        ),
+      ),
       body: fields([
+        if (reg && widget.identity == null)
+          GoogleEntry(widget.r, register: true),
+        if (widget.identity != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(widget.identity!.email),
+          ),
         if (reg)
           choice('Saya mendaftar sebagai', role, {
             'donor': 'Pendonor',
             'pemohon_donor': 'Pemohon dari institusi',
           }, (v) => setState(() => role = v)),
         f('name', donor ? 'Nama lengkap' : 'Nama penanggung jawab'),
-        if (reg) ...[
+        if (reg && widget.identity == null) ...[
           field('email', 'Email', type: TextInputType.emailAddress),
-          field('password', 'Kata sandi (minimal 10 karakter)', secret: true),
+          field(
+            'password',
+            'Kata sandi',
+            secret: true,
+            autofill: const [AutofillHints.newPassword],
+            check: passwordCheck,
+          ),
         ],
         f('nomor_telepon', 'Nomor telepon', type: TextInputType.phone),
         if (donor) ...[
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Tanggal lahir'),
-            subtitle: Text(
-              birth == null
-                  ? 'Pilih tanggal'
-                  : fmt(birth!.toIso8601String(), time: false),
-            ),
-            trailing: const Icon(Icons.event_outlined),
-            onTap: busy
-                ? null
-                : () async {
-                    final n = DateTime.now(),
-                        last = DateTime(n.year - 17, n.month, n.day),
-                        first = DateTime(1900);
-                    final initial =
-                        birth == null ||
-                            birth!.isAfter(last) ||
-                            birth!.isBefore(first)
-                        ? last
-                        : birth!;
-                    final v = await showDatePicker(
-                      context: c,
-                      initialDate: initial,
-                      firstDate: first,
-                      lastDate: last,
-                      initialDatePickerMode: DatePickerMode.year,
-                    );
-                    if (mounted && v != null) {
-                      setState(() => birth = v);
-                    }
-                  },
-          ),
+          BirthField(birth, busy ? null : (v) => setState(() => birth = v)),
           choice('Jenis kelamin', gender, {
             'male': 'Laki-laki',
             'female': 'Perempuan',
           }, (v) => setState(() => gender = v)),
-          Row(
-            children: [
-              Expanded(
-                child: choice(
-                  'Golongan darah',
-                  g,
-                  groups,
-                  (v) => setState(() => g = v),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: choice(
-                  'Rhesus',
-                  rh,
-                  rhValues,
-                  (v) => setState(() => rh = v),
-                ),
-              ),
-            ],
+          FormPair(
+            choice('Golongan darah', g, groups, (v) => setState(() => g = v)),
+            choice('Rhesus', rh, rhValues, (v) => setState(() => rh = v)),
           ),
         ] else ...[
           f('nama_rumah_sakit', 'Nama institusi'),
@@ -294,9 +204,11 @@ class _ProfileForm extends State<ProfileForm> with Fields {
             ),
           ),
         Button(
-          reg ? 'Daftar dan verifikasi email' : 'Simpan profil',
+          reg
+              ? (widget.identity == null ? 'Daftar' : 'Selesaikan pendaftaran')
+              : 'Simpan profil',
           () => act(() async {
-            if (!form.currentState!.validate()) {
+            if (!valid()) {
               return;
             }
             if (donor && birth == null) {
@@ -322,7 +234,16 @@ class _ProfileForm extends State<ProfileForm> with Fields {
                 'nomor_izin': val('nomor_izin'),
               },
             };
-            if (reg) {
+            if (reg && widget.identity != null) {
+              final id = widget.identity!;
+              final result = await widget.r.google(
+                id.token,
+                registration: {...data, 'role': role},
+              );
+              if (c.mounted) {
+                await googleNext(c, widget.r, id, result, replace: true);
+              }
+            } else if (reg) {
               if (ctrl('password').text.length < 10) {
                 throw const ApiError(
                   'Gunakan minimal 10 karakter untuk kata sandi.',
@@ -357,67 +278,160 @@ class _ProfileForm extends State<ProfileForm> with Fields {
   }
 }
 
+String? passwordCheck(String s) =>
+    s.length < 10 ? 'Gunakan minimal 10 karakter.' : null;
+
 class CodePage extends StatefulWidget {
-  const CodePage(this.r, this.email, {super.key, this.reset = false});
+  const CodePage(
+    this.r,
+    this.email, {
+    super.key,
+    this.reset = false,
+    this.allowResend = false,
+  });
   final PortalRepository r;
   final String email;
-  final bool reset;
+  final bool reset, allowResend;
   @override
   State<CodePage> createState() => _Code();
 }
 
 class _Code extends State<CodePage> with Fields {
+  late bool sent;
+  late String address;
+  int seconds = 0;
+  Timer? timer;
+  String get purpose => widget.reset ? 'reset' : 'verify';
+  @override
+  void initState() {
+    super.initState();
+    address = widget.email;
+    sent = !widget.reset;
+    if (sent && !widget.allowResend) {
+      cooldown();
+    }
+  }
+
+  void cooldown() {
+    timer?.cancel();
+    seconds = 30;
+    timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      setState(() => seconds--);
+      if (seconds <= 0) {
+        t.cancel();
+      }
+    });
+  }
+
+  Future<void> send() async {
+    final target = sent ? address : val('email');
+    if (!sent && !valid()) {
+      return;
+    }
+    await widget.r.auth('code/$purpose', {'email': target});
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      address = target;
+      sent = true;
+      cooldown();
+    });
+    if (widget.reset) {
+      notice(context, 'Jika email terdaftar, kode akan dikirim.');
+    }
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(),
     body: fields([
       Heading(
-        widget.reset ? 'Pulihkan akun' : 'Verifikasi email',
-        text: 'Kode enam digit berlaku selama 10 menit.',
+        sent
+            ? (widget.reset ? 'Atur ulang kata sandi' : 'Periksa email Anda')
+            : 'Pulihkan akun',
+        text: sent
+            ? 'Masukkan kode enam digit untuk $address. Kode berlaku 10 menit.'
+            : 'Masukkan email akun untuk menerima kode pemulihan.',
       ),
-      field(
-        'email',
-        'Email akun',
-        initial: widget.email,
-        type: TextInputType.emailAddress,
-      ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton(
-          onPressed: busy
-              ? null
-              : () => act(() async {
-                  final v = await widget.r.auth(
-                    'code/${widget.reset ? "reset" : "verify"}',
-                    {'email': val('email')},
-                  );
-                  if (c.mounted) {
-                    notice(c, v['message']);
-                  }
-                }),
-          child: const Text('Kirim kode ke email'),
+      if (!sent) ...[
+        field(
+          'email',
+          'Email akun',
+          initial: address,
+          type: TextInputType.emailAddress,
+          autofill: const [AutofillHints.email],
         ),
-      ),
-      field('code', 'Kode enam digit', max: 6, type: TextInputType.number),
-      if (widget.reset) field('pwd', 'Kata sandi baru', secret: true),
-      Button(
-        widget.reset ? 'Simpan kata sandi' : 'Verifikasi',
-        () => act(() async {
-          if (!form.currentState!.validate()) {
-            return;
-          }
-          await widget.r.auth(widget.reset ? 'reset' : 'verify', {
-            'email': val('email'),
-            'code': val('code'),
-            if (widget.reset) 'password': ctrl('pwd').text,
-          });
-          if (c.mounted) {
-            notice(c, 'Berhasil. Silakan masuk.');
-            Navigator.pop(c);
-          }
-        }),
-        busy: busy,
-      ),
+        Button('Kirim kode ke email', () => act(send), busy: busy),
+      ] else ...[
+        field(
+          'code',
+          'Kode enam digit',
+          type: TextInputType.number,
+          max: 6,
+          digits: true,
+          autofill: const [AutofillHints.oneTimeCode],
+          check: (v) => v.length == 6 ? null : 'Masukkan enam digit.',
+        ),
+        if (widget.reset)
+          field(
+            'pwd',
+            'Kata sandi baru',
+            secret: true,
+            check: passwordCheck,
+            autofill: const [AutofillHints.newPassword],
+          ),
+        Button(
+          widget.reset ? 'Simpan kata sandi' : 'Verifikasi email',
+          () => act(() async {
+            if (!valid()) {
+              return;
+            }
+            await widget.r.auth(purpose, {
+              'email': address,
+              'code': val('code'),
+              if (widget.reset) 'password': ctrl('pwd').text,
+            });
+            if (c.mounted) {
+              notice(
+                c,
+                widget.reset
+                    ? 'Kata sandi tersimpan. Silakan masuk.'
+                    : 'Email terverifikasi. Silakan masuk.',
+              );
+              Navigator.of(c).popUntil((route) => route.isFirst);
+            }
+          }),
+          busy: busy,
+        ),
+        TextButton(
+          onPressed: busy || seconds > 0 ? null : () => act(send),
+          child: Text(
+            seconds > 0
+                ? 'Kirim ulang dalam $seconds detik'
+                : 'Kirim ulang kode',
+          ),
+        ),
+        if (widget.reset)
+          TextButton(
+            onPressed: busy
+                ? null
+                : () => setState(() {
+                    sent = false;
+                    error = null;
+                    ctrl('code').clear();
+                    ctrl('pwd').clear();
+                    timer?.cancel();
+                  }),
+            child: const Text('Ubah alamat email'),
+          ),
+      ],
     ]),
   );
 }

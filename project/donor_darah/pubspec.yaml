@@ -1,7 +1,7 @@
 name: donor_darah
 description: Portal pendonor dan pemohon Donor Darah untuk Android.
 publish_to: none
-version: 1.0.0+2
+version: 1.1.0+3
 environment:
   sdk: ">=3.10.0 <4.0.0"
 dependencies:
@@ -9,6 +9,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  google_sign_in: ^7.2.0
   http: ^1.6.0
   intl: ^0.20.2
   provider: ^6.1.5
@@ -18,4 +19,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 flutter:
   uses-material-design: true
+  assets:
+    - assets/google.png
 
